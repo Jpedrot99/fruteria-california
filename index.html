@@ -310,19 +310,17 @@ const NEGOCIO = {
 // foto: (opcional) archivo de la foto del producto, ej. "fotos/limon.webp". Si hay foto, se usa en lugar del dibujo.
 const CATEGORIAS = ["Frutas", "Verduras"];
 // Opciones de compra: el cliente escoge una de cada grupo y sale en el pedido.
-// factor: qué parte de la pieza se lleva (1/2 = 0.5). Sirve para calcular el peso aproximado.
 const MADUREZ = {titulo:"Madurez", valores:["Normal","Verde","Maduro"]};
-const MITAD   = {titulo:"Tamaño", valores:[{n:"Completa",factor:1},{n:"1/2",factor:0.5}]};
-const CUARTOS = {titulo:"Tamaño", valores:[{n:"Completa",factor:1},{n:"1/2",factor:0.5},{n:"1/4",factor:0.25}]};
 
 // precio: siempre por kilo (unidad:"kg"), salvo lo que se vende por caja.
 // pieza: (opcional) el cliente lo pide por pieza; es el peso aproximado de una pieza en kg.
+// paso: (opcional) de cuánto en cuánto se pide: 0.5 = de media en media pieza, 0.25 = de cuarto en cuarto.
 //        Se cobra según lo que pese; en la página sale un total aproximado.
 const PRODUCTOS = [
   {id:"jicama",   nombre:"Jícama",                  cat:"Verduras", precio:36, unidad:"kg", pieza:0.317,   color:"#c9a26b", forma:"redondo"},
-  {id:"papaya",   nombre:"Papaya",                  cat:"Frutas",   precio:44, unidad:"kg", pieza:1.58, color:"#ff8a3d", forma:"largo", foto:"fotos/papaya.webp", opciones:[MITAD, MADUREZ]},
-  {id:"sandia",   nombre:"Sandía",                  cat:"Frutas",   precio:22, unidad:"kg", pieza:5.37,   color:"#2e7d32", forma:"redondo", foto:"fotos/sandia.webp", opciones:[CUARTOS]},
-  {id:"melon",    nombre:"Melón",                   cat:"Frutas",   precio:35, unidad:"kg", pieza:1.44, color:"#e8c27a", forma:"redondo", opciones:[MITAD, MADUREZ]},
+  {id:"papaya",   nombre:"Papaya",                  cat:"Frutas",   precio:44, unidad:"kg", pieza:1.58, paso:0.5, color:"#ff8a3d", forma:"largo", foto:"fotos/papaya.webp", opciones:[MADUREZ]},
+  {id:"sandia",   nombre:"Sandía",                  cat:"Frutas",   precio:22, unidad:"kg", pieza:5.37, paso:0.25,   color:"#2e7d32", forma:"redondo", foto:"fotos/sandia.webp"},
+  {id:"melon",    nombre:"Melón",                   cat:"Frutas",   precio:35, unidad:"kg", pieza:1.44, paso:0.5, color:"#e8c27a", forma:"redondo", opciones:[MADUREZ]},
   {id:"platano",  nombre:"Plátano",                 cat:"Frutas",   precio:21, unidad:"kg", color:"#ffd23f", forma:"largo", foto:"fotos/platano.webp", opciones:[MADUREZ]},
   {id:"toronja",  nombre:"Toronja",                 cat:"Frutas",   precio:29, unidad:"kg", color:"#f7a35c", forma:"redondo"},
   {id:"pina",     nombre:"Piña miel",               cat:"Frutas",   precio:26, unidad:"kg", pieza:1.82, color:"#e6a623", forma:"redondo", foto:"fotos/pina.webp"},
@@ -333,7 +331,7 @@ const PRODUCTOS = [
   {id:"macho",    nombre:"Plátano macho",           cat:"Frutas",   precio:42.9, unidad:"kg", color:"#e0c341", forma:"largo", opciones:[MADUREZ]},
   {id:"pepino",   nombre:"Pepino",                  cat:"Verduras", precio:25, unidad:"kg", pieza:0.51, color:"#2f6b2f", forma:"largo"},
   {id:"sandiap",  nombre:"Sandía personal",         cat:"Frutas",   precio:32, unidad:"kg", pieza:1.54,   color:"#3a8a3a", forma:"redondo"},
-  {id:"repollo",  nombre:"Repollo o col",           cat:"Verduras", precio:35, unidad:"kg", pieza:1.8, color:"#b5d98a", forma:"redondo", opciones:[MITAD]},
+  {id:"repollo",  nombre:"Repollo o col",           cat:"Verduras", precio:35, unidad:"kg", pieza:1.8, paso:0.5, color:"#b5d98a", forma:"redondo"},
   {id:"aguacate", nombre:"Aguacate",                cat:"Verduras", precio:54, unidad:"kg", color:"#3b5d23", forma:"redondo", foto:"fotos/aguacate.webp", opciones:[MADUREZ]},
   {id:"limonc",   nombre:"Limón con semilla",       cat:"Frutas",   precio:36, unidad:"kg", color:"#5d9e2f", forma:"redondo"},
   {id:"limons",   nombre:"Limón sin semilla",       cat:"Frutas",   precio:40, unidad:"kg", color:"#7cbf3a", forma:"redondo"},
@@ -391,9 +389,11 @@ const PASTEL = ["#e8f687","#fee0ff","#c5e0f1","#fff5a3","#dfbace","#e2f4f8"];
 const DIAS = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 const byId = Object.fromEntries(PRODUCTOS.map(p=>[p.id,p]));
 const porKilo = p => p.unidad==="kg" && !p.pieza;
-const step = p => porKilo(p) ? 0.5 : 1;
+const step = p => porKilo(p) ? 0.5 : (p.paso||1);
 const UNI = {pza:["pza","pzas"], caja:["caja","cajas"]};
-const qtyTxt = (p,q) => porKilo(p) ? (q===0.5?"½ kg":q%1?`${Math.floor(q)} ½ kg`:`${q} kg`) : `${q} ${(UNI[p.unidad]||UNI.pza)[q===1?0:1]}`;
+const FR = {0.25:"¼", 0.5:"½", 0.75:"¾"};
+const numTxt = q => { const w = Math.floor(q), f = Math.round((q-w)*100)/100; return f ? (w ? `${w} ${FR[f]||f}` : (FR[f]||String(f))) : String(w); };
+const qtyTxt = (p,q) => porKilo(p) ? `${numTxt(q)} kg` : `${numTxt(q)} ${(UNI[p.unidad]||UNI.pza)[q<=1?0:1]}`;
 const POR = {kg:"el kilo", pza:"la pieza", caja:"la caja"};
 const kgTxt = x => x<1 ? `${Math.round(x*20)*50} g` : `${Math.round(x*10)/10} kg`;
 
@@ -478,7 +478,7 @@ function renderCart(){
 
 function change(k,d){
   const r = parse(k); if(!r) return; const p = r.p;
-  const next = Math.max(0, Math.round(((cart[k]||0) + d*step(p))*2)/2);
+  const st = step(p); const next = Math.max(0, Math.round(Math.round(((cart[k]||0) + d*st)/st)*st*100)/100);
   if(next) cart[k] = next; else delete cart[k];
   if(d>0 && next===step(p)) toast(`${label(p,r.ix)} agregado`);
   renderGrid(); renderCart();
