@@ -337,7 +337,7 @@ const COLOR   = {titulo:"Color", valores:["Verde","Rojo","Amarillo","Naranja"]};
 // paso: (opcional) de cuánto en cuánto se pide: 0.5 = de media en media pieza, 0.25 = de cuarto en cuarto.
 //        Se cobra según lo que pese; en la página sale un total aproximado.
 const PRODUCTOS = [
-  {id:"jicama",   nombre:"Jícama",                  cat:"Verduras", precio:36, unidad:"kg", pieza:0.317,   color:"#c9a26b", forma:"redondo"},
+  {id:"jicama",   nombre:"Jícama",                  cat:"Verduras", precio:36, unidad:"kg", pieza:0.317,   color:"#c9a26b", forma:"redondo", foto:"fotos/jicama.webp"},
   {id:"papaya",   nombre:"Papaya",                  cat:"Frutas",   precio:44, unidad:"kg", pieza:1.58, paso:0.5, color:"#ff8a3d", forma:"largo", foto:"fotos/papaya.webp", opciones:[MADUREZ]},
   {id:"sandia",   nombre:"Sandía",                  cat:"Frutas",   precio:22, unidad:"kg", pieza:5.37, paso:0.25,   color:"#2e7d32", forma:"redondo", foto:"fotos/sandia.webp"},
   {id:"melon",    nombre:"Melón",                   cat:"Frutas",   precio:35, unidad:"kg", pieza:1.44, paso:0.5, color:"#e8c27a", forma:"redondo", opciones:[MADUREZ]},
@@ -347,7 +347,7 @@ const PRODUCTOS = [
   {id:"mamey",    nombre:"Mamey",                   cat:"Frutas",   precio:80, unidad:"kg", pieza:0.7, color:"#8a5a3c", forma:"largo", opciones:[MADUREZ]},
   {id:"dominico", nombre:"Plátano Dominico",        cat:"Frutas",   precio:48.5, unidad:"kg", alt:0.07, color:"#ffe14d", forma:"largo", opciones:[MADUREZ]},
   {id:"lima",     nombre:"Lima",                    cat:"Frutas",   precio:55, unidad:"kg", alt:0.11, color:"#c8d84a", forma:"redondo"},
-  {id:"kiwi",     nombre:"Kiwi",                    cat:"Frutas",   precio:109, unidad:"kg", alt:0.109, color:"#8a6b3e", forma:"redondo"},
+  {id:"kiwi",     nombre:"Kiwi",                    cat:"Frutas",   precio:109, unidad:"kg", alt:0.109, color:"#8a6b3e", forma:"redondo", foto:"fotos/kiwi.webp"},
   {id:"macho",    nombre:"Plátano Macho",           cat:"Frutas",   precio:42.9, unidad:"kg", alt:0.355, color:"#e0c341", forma:"largo", opciones:[MADUREZ]},
   {id:"pepino",   nombre:"Pepino",                  cat:"Verduras", precio:25, unidad:"kg", pieza:0.51, color:"#2f6b2f", forma:"largo"},
   {id:"sandiap",  nombre:"Sandía Personal",         cat:"Frutas",   precio:32, unidad:"kg", pieza:1.54,   color:"#3a8a3a", forma:"redondo"},
@@ -355,7 +355,7 @@ const PRODUCTOS = [
   {id:"aguacate", nombre:"Aguacate",                cat:"Verduras", precio:54, unidad:"kg", alt:0.16, color:"#3b5d23", forma:"redondo", foto:"fotos/aguacate.webp", opciones:[MADUREZ]},
   {id:"limonc",   nombre:"Limón con Semilla",       cat:"Frutas",   precio:36, unidad:"kg", alt:0.033, pesos:10, color:"#5d9e2f", forma:"redondo"},
   {id:"limons",   nombre:"Limón sin Semilla",       cat:"Frutas",   precio:40, unidad:"kg", alt:0.069, pesos:10, color:"#7cbf3a", forma:"redondo"},
-  {id:"guayaba",  nombre:"Guayaba",                 cat:"Frutas",   precio:56, unidad:"kg", alt:0.06, color:"#d8e06a", forma:"redondo", opciones:[MADUREZ]},
+  {id:"guayaba",  nombre:"Guayaba",                 cat:"Frutas",   precio:56, unidad:"kg", alt:0.06, color:"#d8e06a", forma:"redondo", opciones:[MADUREZ], foto:"fotos/guayaba.webp"},
   {id:"uva",      nombre:"Uva sin Semilla",         cat:"Frutas",   precio:108, unidad:"kg", color:"#8bc34a", forma:"racimo"},
   {id:"fresa",    nombre:"Fresa",                   cat:"Frutas",   precio:60, unidad:"caja", color:"#e3263a", forma:"redondo", foto:"fotos/fresa.webp"},
   {id:"mandarina",nombre:"Mandarina Nacional",      cat:"Frutas",   precio:55, unidad:"kg", alt:0.178, color:"#f28a1d", forma:"redondo"},
@@ -374,7 +374,7 @@ const PRODUCTOS = [
   {id:"jitc",   nombre:"Jitomate Chico",                 cat:"Verduras", precio:59, unidad:"kg", alt:0.104, color:"#e0442c", forma:"redondo", foto:"fotos/jitomate.webp"},
   {id:"papa",   nombre:"Papa",                           cat:"Verduras", precio:56, unidad:"kg", alt:0.226, color:"#c9a26b", forma:"redondo", foto:"fotos/papa.webp"},
   {id:"nopal",  nombre:"Nopal",                          cat:"Verduras", precio:59, unidad:"kg", opciones:[NOPAL], color:"#4d8b3a", forma:"hoja"},
-  {id:"lechuga", nombre:"Lechuga Romana",                 cat:"Verduras", precio:21, unidad:"pza", color:"#6cc04a", forma:"hoja"},
+  {id:"lechuga", nombre:"Lechuga Romana",                 cat:"Verduras", precio:21, unidad:"pza", color:"#6cc04a", forma:"hoja", foto:"fotos/lechuga.webp"},
   {id:"champi", nombre:"Champiñón",                      cat:"Verduras", precio:90, unidad:"kg", color:"#e6dccb", forma:"redondo", foto:"fotos/champi.webp"},
   {id:"cebolla", nombre:"Cebolla",                        cat:"Verduras", precio:69, unidad:"kg", alt:0.212, color:"#efe6d2", forma:"redondo", foto:"fotos/cebollab.webp"},
   {id:"rabano", nombre:"Rábanos",                        cat:"Verduras", precio:25, unidad:"manojo", color:"#d6336c", forma:"racimo"},
@@ -391,11 +391,11 @@ const PRODUCTOS = [
   {id:"elotebl", nombre:"Elote Blanco",                   cat:"Verduras", precio:12, unidad:"pza", color:"#f0e6b0", forma:"largo", foto:"fotos/elotebl.webp"},
   {id:"eloteam", nombre:"Elote Amarillo",                  cat:"Verduras", precio:45, unidad:"charola", color:"#ffd23f", forma:"largo", foto:"fotos/eloteam.webp"},
   {id:"ensalada", nombre:"Ensalada Mixta",                 cat:"Verduras", precio:38, unidad:"bolsa", color:"#7cbf3a", forma:"hoja"},
-  {id:"italiana", nombre:"Lechuga Italiana Mr. Lucky",     cat:"Verduras", precio:43, unidad:"bolsa", color:"#8ccf5a", forma:"hoja"},
+  {id:"italiana", nombre:"Lechuga Italiana Mr. Lucky",     cat:"Verduras", precio:43, unidad:"bolsa", color:"#8ccf5a", forma:"hoja", foto:"fotos/italiana.webp"},
   {id:"sangria", nombre:"Lechuga Sangría Mr. Lucky",      cat:"Verduras", precio:43, unidad:"bolsa", color:"#8e2a5a", forma:"hoja"},
   {id:"floretes", nombre:"Floretes de Brócoli",            cat:"Verduras", precio:38, unidad:"bolsa", color:"#2f7d32", forma:"racimo"},
-  {id:"espbaby", nombre:"Espinaca Baby Popeye",           cat:"Verduras", precio:62, unidad:"bolsa", color:"#3d8b40", forma:"hoja"},
-  {id:"espinaca", nombre:"Espinaca Popeye",                cat:"Verduras", precio:35, unidad:"bolsa", color:"#2f6b2f", forma:"hoja"},
+  {id:"espbaby", nombre:"Espinaca Baby Popeye",           cat:"Verduras", precio:62, unidad:"bolsa", color:"#3d8b40", forma:"hoja", foto:"fotos/espbaby.webp"},
+  {id:"espinaca", nombre:"Espinaca Popeye",                cat:"Verduras", precio:35, unidad:"bolsa", color:"#2f6b2f", forma:"hoja", foto:"fotos/espinaca.webp"},
   {id:"poblano", nombre:"Chile Poblano",                  cat:"Chiles", precio:91, unidad:"kg", alt:0.114, pesos:10, color:"#1f5a2a", forma:"chile", foto:"fotos/poblano.webp"},
   {id:"hungaro", nombre:"Chile Húngaro",                  cat:"Chiles", precio:80, unidad:"kg", alt:0.05, pesos:10, color:"#e8d84a", forma:"chile", foto:"fotos/hungaro.webp"},
   {id:"anaheim", nombre:"Chile Anaheim",                  cat:"Chiles", precio:80, unidad:"kg", alt:0.08, pesos:10, color:"#5aa03a", forma:"chile", foto:"fotos/anaheim.webp"},
@@ -411,7 +411,7 @@ const PRODUCTOS = [
   {id:"tomillo", nombre:"Tomillo",                        cat:"Hierbas", precio:15, unidad:"manojo", color:"#6b8f4a", forma:"racimo"},
   {id:"mejorana", nombre:"Mejorana",                       cat:"Hierbas", precio:15, unidad:"manojo", color:"#7a9a5a", forma:"racimo"},
   {id:"perejil", nombre:"Perejil",                        cat:"Hierbas", precio:16.9, unidad:"manojo", color:"#3d8b40", forma:"racimo"},
-  {id:"frambuesa", nombre:"Frambuesa",         cat:"Frutas", precio:50, unidad:"caja", color:"#c2185b", forma:"racimo"},
+  {id:"frambuesa", nombre:"Frambuesa",         cat:"Frutas", precio:50, unidad:"caja", color:"#c2185b", forma:"racimo", foto:"fotos/frambuesa.webp"},
   {id:"zarzamora", nombre:"Zarzamora",        cat:"Frutas", precio:50, unidad:"caja", color:"#3b1f4a", forma:"racimo"}
 ];
 
