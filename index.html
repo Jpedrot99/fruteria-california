@@ -215,10 +215,10 @@ textarea{min-height:70px;resize:vertical}
 <section class="band" id="productos">
   <div class="in">
     <h2>Productos de hoy</h2>
-    <p class="note">Precios de referencia, todos por kilo. Lo grande, como la sandía o la jícama, se pide por pieza y se cobra según lo que pese, así que el total es aproximado.</p>
+    <p class="note">Precios de referencia, por kilo salvo bolsas, cajas y manojos. Lo grande, como la sandía o la jícama, se pide por pieza y se cobra según lo que pese, así que el total es aproximado.</p>
     <div class="toolbar">
       <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
-      <input id="q" type="search" placeholder="Buscar: papaya, manzana, brócoli…" aria-label="Buscar producto">
+      <input id="q" type="search" placeholder="Buscar: papaya, chile, cilantro…" aria-label="Buscar producto">
     </div>
     <div class="grid" id="grid"></div>
   </div>
@@ -308,9 +308,11 @@ const NEGOCIO = {
 // Unidad: "kg" se vende por kilo (pasos de medio kilo), "pza" por pieza
 // Forma del dibujo: redondo, largo, hoja, chile, racimo
 // foto: (opcional) archivo de la foto del producto, ej. "fotos/limon.webp". Si hay foto, se usa en lugar del dibujo.
-const CATEGORIAS = ["Frutas", "Verduras"];
+const CATEGORIAS = ["Frutas", "Verduras", "Chiles", "Hierbas"];
 // Opciones de compra: el cliente escoge una de cada grupo y sale en el pedido.
 const MADUREZ = {titulo:"Madurez", valores:["Normal","Verde","Maduro"]};
+const NOPAL   = {titulo:"Presentación", valores:["Entero","Picado"]};
+const COLOR   = {titulo:"Color", valores:["Verde","Rojo","Amarillo","Naranja"]};
 
 // precio: siempre por kilo (unidad:"kg"), salvo lo que se vende por caja.
 // pieza: (opcional) el cliente lo pide por pieza; es el peso aproximado de una pieza en kg.
@@ -346,7 +348,53 @@ const PRODUCTOS = [
   {id:"pera",     nombre:"Pera",                    cat:"Frutas",   precio:49, unidad:"kg", color:"#c7cf4a", forma:"redondo", opciones:[MADUREZ]},
   {id:"mzgranny", nombre:"Manzana granny smith",    cat:"Frutas",   precio:58, unidad:"kg", color:"#8cc63f", forma:"redondo"},
   {id:"coliflor", nombre:"Coliflor",                cat:"Verduras", precio:35, unidad:"kg", pieza:0.8, color:"#efe6d2", forma:"racimo"},
-  {id:"brocoli",  nombre:"Brócoli",                 cat:"Verduras", precio:66, unidad:"kg", pieza:0.55, color:"#2f7d32", forma:"racimo"}
+  {id:"brocoli",  nombre:"Brócoli",                 cat:"Verduras", precio:66, unidad:"kg", pieza:0.55, color:"#2f7d32", forma:"racimo"},
+  {id:"chayote", nombre:"Chayote",                        cat:"Verduras", precio:39.9, unidad:"kg", color:"#9cc75a", forma:"redondo"},
+  {id:"zanahoria", nombre:"Zanahoria",                      cat:"Verduras", precio:14, unidad:"kg", color:"#f07b1a", forma:"largo", foto:"fotos/zanahoria.webp"},
+  {id:"calabaza", nombre:"Calabaza",                       cat:"Verduras", precio:35, unidad:"kg", color:"#6aa84f", forma:"largo"},
+  {id:"jitg",   nombre:"Jitomate grande",                cat:"Verduras", precio:59, unidad:"kg", color:"#d9301e", forma:"redondo", foto:"fotos/jitomate.webp"},
+  {id:"jitc",   nombre:"Jitomate chico",                 cat:"Verduras", precio:59, unidad:"kg", color:"#e0442c", forma:"redondo", foto:"fotos/jitomate.webp"},
+  {id:"papa",   nombre:"Papa",                           cat:"Verduras", precio:56, unidad:"kg", color:"#c9a26b", forma:"redondo", foto:"fotos/papa.webp"},
+  {id:"nopal",  nombre:"Nopal",                          cat:"Verduras", precio:59, unidad:"kg", opciones:[NOPAL], color:"#4d8b3a", forma:"hoja"},
+  {id:"lechuga", nombre:"Lechuga romana",                 cat:"Verduras", precio:21, unidad:"pza", color:"#6cc04a", forma:"hoja"},
+  {id:"champi", nombre:"Champiñón",                      cat:"Verduras", precio:90, unidad:"kg", color:"#e6dccb", forma:"redondo"},
+  {id:"cebolla", nombre:"Cebolla",                        cat:"Verduras", precio:69, unidad:"kg", color:"#efe6d2", forma:"redondo"},
+  {id:"rabano", nombre:"Rábanos",                        cat:"Verduras", precio:25, unidad:"manojo", color:"#d6336c", forma:"racimo"},
+  {id:"cambray", nombre:"Cebolla cambray",                cat:"Verduras", precio:18, unidad:"manojo", color:"#e8f0d8", forma:"racimo"},
+  {id:"camote", nombre:"Camote",                         cat:"Verduras", precio:99, unidad:"kg", color:"#b5653a", forma:"largo"},
+  {id:"tverde", nombre:"Tomate verde",                   cat:"Verduras", precio:77, unidad:"kg", color:"#8fbf3a", forma:"redondo"},
+  {id:"tmilpa", nombre:"Tomate de milpa",                cat:"Verduras", precio:60, unidad:"kg", color:"#7fae3a", forma:"redondo"},
+  {id:"ejote",  nombre:"Ejotes",                         cat:"Verduras", precio:69, unidad:"kg", color:"#4f9a3a", forma:"largo"},
+  {id:"cmorada", nombre:"Cebolla morada",                 cat:"Verduras", precio:68, unidad:"kg", color:"#8e2a5a", forma:"redondo", foto:"fotos/cebolla.webp"},
+  {id:"ajo",    nombre:"Ajo",                            cat:"Verduras", precio:120, unidad:"kg", color:"#efe9dc", forma:"redondo"},
+  {id:"betabel", nombre:"Betabel",                        cat:"Verduras", precio:39.9, unidad:"kg", color:"#7a1f3d", forma:"redondo"},
+  {id:"pimiento", nombre:"Pimiento morrón",                cat:"Verduras", precio:70, unidad:"kg", opciones:[COLOR], color:"#d9301e", forma:"redondo"},
+  {id:"apio",   nombre:"Apio",                           cat:"Verduras", precio:39.9, unidad:"kg", pieza:1.02, color:"#9ccf6a", forma:"largo"},
+  {id:"elotebl", nombre:"Elote blanco",                   cat:"Verduras", precio:12, unidad:"pza", color:"#f0e6b0", forma:"largo"},
+  {id:"eloteam", nombre:"Elote amarillo",                  cat:"Verduras", precio:45, unidad:"charola", color:"#ffd23f", forma:"largo"},
+  {id:"ensalada", nombre:"Ensalada mixta",                 cat:"Verduras", precio:38, unidad:"bolsa", color:"#7cbf3a", forma:"hoja"},
+  {id:"italiana", nombre:"Lechuga italiana Mr. Lucky",     cat:"Verduras", precio:43, unidad:"bolsa", color:"#8ccf5a", forma:"hoja"},
+  {id:"sangria", nombre:"Lechuga sangría Mr. Lucky",      cat:"Verduras", precio:43, unidad:"bolsa", color:"#8e2a5a", forma:"hoja"},
+  {id:"floretes", nombre:"Floretes de brócoli",            cat:"Verduras", precio:38, unidad:"bolsa", color:"#2f7d32", forma:"racimo"},
+  {id:"espbaby", nombre:"Espinaca baby Popeye",           cat:"Verduras", precio:62, unidad:"bolsa", color:"#3d8b40", forma:"hoja"},
+  {id:"espinaca", nombre:"Espinaca Popeye",                cat:"Verduras", precio:35, unidad:"bolsa", color:"#2f6b2f", forma:"hoja"},
+  {id:"poblano", nombre:"Chile poblano",                  cat:"Chiles", precio:91, unidad:"kg", color:"#1f5a2a", forma:"chile"},
+  {id:"hungaro", nombre:"Chile húngaro",                  cat:"Chiles", precio:80, unidad:"kg", color:"#e8d84a", forma:"chile"},
+  {id:"anaheim", nombre:"Chile anaheim",                  cat:"Chiles", precio:80, unidad:"kg", color:"#5aa03a", forma:"chile"},
+  {id:"jalapeno", nombre:"Chile jalapeño",                 cat:"Chiles", precio:40, unidad:"kg", color:"#2b6e2f", forma:"chile"},
+  {id:"caloro", nombre:"Chile caloro",                   cat:"Chiles", precio:60, unidad:"kg", color:"#f2c94c", forma:"chile"},
+  {id:"serrano", nombre:"Chile serrano",                  cat:"Chiles", precio:99, unidad:"kg", color:"#2f8a3a", forma:"chile"},
+  {id:"habanero", nombre:"Chile habanero",                 cat:"Chiles", precio:129, unidad:"kg", color:"#f28a1d", forma:"chile"},
+  {id:"arbol",  nombre:"Chile de árbol 100 g",           cat:"Chiles", precio:25, unidad:"bolsa", color:"#b3261e", forma:"chile"},
+  {id:"puya",   nombre:"Chile puya 100 g",               cat:"Chiles", precio:25, unidad:"bolsa", color:"#8f1d1d", forma:"chile"},
+  {id:"guajillo", nombre:"Chile guajillo 100 g",           cat:"Chiles", precio:22, unidad:"bolsa", color:"#7a1a14", forma:"chile"},
+  {id:"cilantro", nombre:"Cilantro",                       cat:"Hierbas", precio:11.9, unidad:"manojo", color:"#4caf50", forma:"racimo"},
+  {id:"hierbabuena", nombre:"Hierbabuena",                    cat:"Hierbas", precio:12, unidad:"manojo", color:"#5fae4b", forma:"racimo"},
+  {id:"tomillo", nombre:"Tomillo",                        cat:"Hierbas", precio:15, unidad:"manojo", color:"#6b8f4a", forma:"racimo"},
+  {id:"mejorana", nombre:"Mejorana",                       cat:"Hierbas", precio:15, unidad:"manojo", color:"#7a9a5a", forma:"racimo"},
+  {id:"perejil", nombre:"Perejil",                        cat:"Hierbas", precio:16.9, unidad:"manojo", color:"#3d8b40", forma:"racimo"},
+  {id:"frambuesa", nombre:"Raspberry (frambuesa)",         cat:"Frutas", precio:50, unidad:"caja", color:"#c2185b", forma:"racimo"},
+  {id:"zarzamora", nombre:"Blackberry (zarzamora)",        cat:"Frutas", precio:50, unidad:"caja", color:"#3b1f4a", forma:"racimo"}
 ];
 
 // dia: 0 = domingo, 1 = lunes … 6 = sábado. Usa null si cierra.
@@ -390,11 +438,11 @@ const DIAS = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábad
 const byId = Object.fromEntries(PRODUCTOS.map(p=>[p.id,p]));
 const porKilo = p => p.unidad==="kg" && !p.pieza;
 const step = p => porKilo(p) ? 0.5 : (p.paso||1);
-const UNI = {pza:["pza","pzas"], caja:["caja","cajas"]};
+const UNI = {pza:["pza","pzas"], caja:["caja","cajas"], bolsa:["bolsa","bolsas"], manojo:["manojo","manojos"], charola:["charola","charolas"]};
 const FR = {0.25:"¼", 0.5:"½", 0.75:"¾"};
 const numTxt = q => { const w = Math.floor(q), f = Math.round((q-w)*100)/100; return f ? (w ? `${w} ${FR[f]||f}` : (FR[f]||String(f))) : String(w); };
 const qtyTxt = (p,q) => porKilo(p) ? `${numTxt(q)} kg` : `${numTxt(q)} ${(UNI[p.unidad]||UNI.pza)[q<=1?0:1]}`;
-const POR = {kg:"el kilo", pza:"la pieza", caja:"la caja"};
+const POR = {kg:"el kilo", pza:"la pieza", caja:"la caja", bolsa:"la bolsa", manojo:"el manojo", charola:"la charola"};
 const kgTxt = x => x<1 ? `${Math.round(x*20)*50} g` : `${Math.round(x*10)/10} kg`;
 
 const opts = p => (p.opciones||[]).map(g=>({titulo:g.titulo, valores:g.valores.map(v=>typeof v==="string"?{n:v}:v)}));
