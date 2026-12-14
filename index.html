@@ -629,26 +629,27 @@ function mensaje(){
 }
 
 const v0 = k => $("#"+k).value.trim();
-// horarios para recoger: cada 30 min, hoy (desde dentro de 30 min) y mañana
+// horarios para recoger: cada 30 min, solo hoy (desde dentro de 30 min)
 function horas(){
   const sel = $("#hora"), antes = sel.value, ahora = new Date(), opts = [];
   const mm = t => { const [h,m] = t.split(":").map(Number); return h*60+m; };
   const hhmm = x => `${Math.floor(x/60)}:${String(x%60).padStart(2,"0")}`;
-  for(let d=0; d<2; d++){
+  for(let d=0; d<1; d++){
     const dia = new Date(ahora); dia.setDate(ahora.getDate()+d);
     const h = HORARIOS.find(x=>x.dia===dia.getDay()); if(!h || !h.abre) continue;
     let ini = mm(h.abre); const fin = mm(h.cierra) - 30;
     if(d===0) ini = Math.max(ini, Math.ceil((ahora.getHours()*60+ahora.getMinutes()+30)/30)*30);
-    for(let x=ini; x<=fin; x+=30) opts.push(`${d?"Mañana":"Hoy"} ${hhmm(x)}`);
+    for(let x=ini; x<=fin; x+=30) opts.push(`Hoy ${hhmm(x)}`);
   }
-  sel.innerHTML = `<option value="">Escoge una hora</option>` + opts.map(o=>`<option>${o}</option>`).join("");
+  sel.disabled = !opts.length;
+  sel.innerHTML = `<option value="">${opts.length?"Escoge una hora":"Por hoy ya no hay horario"}</option>` + opts.map(o=>`<option>${o}</option>`).join("");
   if(opts.includes(antes)) sel.value = antes;
 }
 function problema(){
   if(!Object.keys(cart).length) return "Agrega al menos un producto.";
   if(!recoger() && totals().sub < NEGOCIO.pedidoMinimo) return `Para envío a domicilio el pedido mínimo es de ${money(NEGOCIO.pedidoMinimo)}.`;
   if(!$("#nombre").value.trim()) return "Escribe tu nombre.";
-  if(recoger()) return v0("hora") ? "" : "Escoge más o menos a qué hora pasas.";
+  if(recoger()){ if(!$("#hora").options[1]) return "Por hoy ya no se puede recoger. Escoge envío a domicilio o haz tu pedido mañana."; return v0("hora") ? "" : "Escoge más o menos a qué hora pasas."; }
   if(!$("#dir").value.trim()) return "Escribe tu calle y número.";
   if(!$("#colonia").value) return "Escoge tu colonia.";
   return "";
