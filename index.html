@@ -214,7 +214,7 @@ textarea{min-height:70px;resize:vertical}
     <p class="note">Precios de ejemplo. Lo que se vende por kilo se pesa al surtir, así que el total puede variar un poquito.</p>
     <div class="toolbar">
       <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
-      <input id="q" type="search" placeholder="Buscar: mango, jitomate, cilantro…" aria-label="Buscar producto">
+      <input id="q" type="search" placeholder="Buscar: papaya, manzana, brócoli…" aria-label="Buscar producto">
     </div>
     <div class="grid" id="grid"></div>
   </div>
@@ -304,27 +304,38 @@ const NEGOCIO = {
 // Unidad: "kg" se vende por kilo (pasos de medio kilo), "pza" por pieza
 // Forma del dibujo: redondo, largo, hoja, chile, racimo
 // foto: (opcional) archivo de la foto del producto, ej. "fotos/limon.webp". Si hay foto, se usa en lugar del dibujo.
-const CATEGORIAS = ["Frutas", "Verduras", "Chiles y hierbas"];
+const CATEGORIAS = ["Frutas", "Manzanas y peras", "Verduras"];
 const PRODUCTOS = [
-  {id:"naranja",  nombre:"Naranja para jugo", cat:"Frutas",   precio:24, unidad:"kg",  color:"#f28a1d", forma:"redondo", foto:"fotos/naranja.webp"},
-  {id:"platano",  nombre:"Plátano tabasco",   cat:"Frutas",   precio:22, unidad:"kg",  color:"#ffd23f", forma:"largo", foto:"fotos/platano.webp"},
-  {id:"mango",    nombre:"Mango ataulfo",     cat:"Frutas",   precio:45, unidad:"kg",  color:"#ffb627", forma:"redondo", foto:"fotos/mango.webp"},
-  {id:"papaya",   nombre:"Papaya maradol",    cat:"Frutas",   precio:28, unidad:"kg",  color:"#ff8a3d", forma:"largo", foto:"fotos/papaya.webp"},
-  {id:"sandia",   nombre:"Sandía",            cat:"Frutas",   precio:65, unidad:"pza", color:"#2e7d32", forma:"redondo", foto:"fotos/sandia.webp"},
-  {id:"pina",     nombre:"Piña miel",         cat:"Frutas",   precio:40, unidad:"pza", color:"#e6a623", forma:"redondo", foto:"fotos/pina.webp"},
-  {id:"limon",    nombre:"Limón amarillo",    cat:"Frutas",   precio:30, unidad:"kg",  color:"#f5d300", forma:"redondo", foto:"fotos/limon.webp"},
-  {id:"fresa",    nombre:"Fresa",             cat:"Frutas",   precio:60, unidad:"kg",  color:"#e3263a", forma:"redondo", foto:"fotos/fresa.webp"},
-  {id:"aguacate", nombre:"Aguacate hass",     cat:"Verduras", precio:70, unidad:"kg",  color:"#3b5d23", forma:"redondo", foto:"fotos/aguacate.webp"},
-  {id:"jitomate", nombre:"Jitomate saladet",  cat:"Verduras", precio:26, unidad:"kg",  color:"#d9301e", forma:"redondo", foto:"fotos/jitomate.webp"},
-  {id:"cebolla",  nombre:"Cebolla morada",    cat:"Verduras", precio:30, unidad:"kg",  color:"#8e2a5a", forma:"redondo", foto:"fotos/cebolla.webp"},
-  {id:"papa",     nombre:"Papa blanca",       cat:"Verduras", precio:28, unidad:"kg",  color:"#c9a26b", forma:"redondo", foto:"fotos/papa.webp"},
-  {id:"zanahoria",nombre:"Zanahoria",         cat:"Verduras", precio:18, unidad:"kg",  color:"#f07b1a", forma:"largo", foto:"fotos/zanahoria.webp"},
-  {id:"calabaza", nombre:"Calabacita",        cat:"Verduras", precio:24, unidad:"kg",  color:"#6aa84f", forma:"largo"},
-  {id:"lechuga",  nombre:"Lechuga romana",    cat:"Verduras", precio:15, unidad:"pza", color:"#6cc04a", forma:"hoja"},
-  {id:"serrano",  nombre:"Chile serrano",     cat:"Chiles y hierbas", precio:35, unidad:"kg",  color:"#2f8a3a", forma:"chile"},
-  {id:"jalapeno", nombre:"Chile jalapeño",    cat:"Chiles y hierbas", precio:30, unidad:"kg",  color:"#2b6e2f", forma:"chile"},
-  {id:"cilantro", nombre:"Cilantro (manojo)", cat:"Chiles y hierbas", precio:8,  unidad:"pza", color:"#4caf50", forma:"racimo"},
-  {id:"epazote",  nombre:"Epazote (manojo)",  cat:"Chiles y hierbas", precio:10, unidad:"pza", color:"#3d8b40", forma:"racimo"}
+  {id:"jicama", nombre:"Jícama",                  cat:"Verduras", precio:25, unidad:"kg", color:"#c9a26b", forma:"redondo"},
+  {id:"papaya", nombre:"Papaya",                  cat:"Frutas", precio:28, unidad:"kg", color:"#ff8a3d", forma:"largo", foto:"fotos/papaya.webp"},
+  {id:"sandia", nombre:"Sandía",                  cat:"Frutas", precio:18, unidad:"kg", color:"#2e7d32", forma:"redondo", foto:"fotos/sandia.webp"},
+  {id:"melon",  nombre:"Melón",                   cat:"Frutas", precio:30, unidad:"kg", color:"#e8c27a", forma:"redondo"},
+  {id:"platano", nombre:"Plátano",                 cat:"Frutas", precio:22, unidad:"kg", color:"#ffd23f", forma:"largo", foto:"fotos/platano.webp"},
+  {id:"toronja", nombre:"Toronja",                 cat:"Frutas", precio:30, unidad:"kg", color:"#f7a35c", forma:"redondo"},
+  {id:"pina",   nombre:"Piña miel",               cat:"Frutas", precio:40, unidad:"pza", color:"#e6a623", forma:"redondo", foto:"fotos/pina.webp"},
+  {id:"mamey",  nombre:"Mamey",                   cat:"Frutas", precio:80, unidad:"kg", color:"#8a5a3c", forma:"largo"},
+  {id:"dominico", nombre:"Plátano dominico",        cat:"Frutas", precio:35, unidad:"kg", color:"#ffe14d", forma:"largo"},
+  {id:"lima",   nombre:"Lima",                    cat:"Frutas", precio:35, unidad:"kg", color:"#c8d84a", forma:"redondo"},
+  {id:"kiwi",   nombre:"Kiwi",                    cat:"Frutas", precio:70, unidad:"kg", color:"#8a6b3e", forma:"redondo"},
+  {id:"macho",  nombre:"Plátano macho",           cat:"Frutas", precio:28, unidad:"kg", color:"#e0c341", forma:"largo"},
+  {id:"pepino", nombre:"Pepino",                  cat:"Verduras", precio:20, unidad:"kg", color:"#2f6b2f", forma:"largo"},
+  {id:"sandiap", nombre:"Sandía personal",         cat:"Frutas", precio:45, unidad:"pza", color:"#3a8a3a", forma:"redondo"},
+  {id:"repollo", nombre:"Repollo o col",           cat:"Verduras", precio:25, unidad:"pza", color:"#b5d98a", forma:"redondo"},
+  {id:"aguacate", nombre:"Aguacate",                cat:"Verduras", precio:70, unidad:"kg", color:"#3b5d23", forma:"redondo", foto:"fotos/aguacate.webp"},
+  {id:"limonc", nombre:"Limón con semilla",       cat:"Frutas", precio:30, unidad:"kg", color:"#5d9e2f", forma:"redondo"},
+  {id:"limons", nombre:"Limón sin semilla",       cat:"Frutas", precio:35, unidad:"kg", color:"#7cbf3a", forma:"redondo"},
+  {id:"guayaba", nombre:"Guayaba",                 cat:"Frutas", precio:35, unidad:"kg", color:"#d8e06a", forma:"redondo"},
+  {id:"uva",    nombre:"Uva sin semilla",         cat:"Frutas", precio:75, unidad:"kg", color:"#8bc34a", forma:"racimo"},
+  {id:"fresa",  nombre:"Caja de fresa",           cat:"Frutas", precio:60, unidad:"pza", color:"#e3263a", forma:"redondo", foto:"fotos/fresa.webp"},
+  {id:"mandarina", nombre:"Mandarina nacional",      cat:"Frutas", precio:28, unidad:"kg", color:"#f28a1d", forma:"redondo"},
+  {id:"mzblanca", nombre:"Manzana blanca mexicana", cat:"Manzanas y peras", precio:40, unidad:"kg", color:"#e8d86a", forma:"redondo"},
+  {id:"mzroja", nombre:"Manzana roja mexicana",   cat:"Manzanas y peras", precio:40, unidad:"kg", color:"#d9301e", forma:"redondo"},
+  {id:"mzred",  nombre:"Manzana red americana",   cat:"Manzanas y peras", precio:55, unidad:"kg", color:"#a3161e", forma:"redondo"},
+  {id:"mzgala", nombre:"Manzana gala",            cat:"Manzanas y peras", precio:50, unidad:"kg", color:"#e0523a", forma:"redondo"},
+  {id:"pera",   nombre:"Pera",                    cat:"Manzanas y peras", precio:45, unidad:"kg", color:"#c7cf4a", forma:"redondo"},
+  {id:"mzgranny", nombre:"Manzana granny smith",    cat:"Manzanas y peras", precio:55, unidad:"kg", color:"#8cc63f", forma:"redondo"},
+  {id:"coliflor", nombre:"Coliflor",                cat:"Verduras", precio:35, unidad:"pza", color:"#efe6d2", forma:"racimo"},
+  {id:"brocoli", nombre:"Brócoli",                 cat:"Verduras", precio:35, unidad:"pza", color:"#2f7d32", forma:"racimo"}
 ];
 
 // dia: 0 = domingo, 1 = lunes … 6 = sábado. Usa null si cierra.
