@@ -144,15 +144,22 @@ nav a:hover{background:light-dark(#e8f687,#34472b)}
 @media(max-width:560px){.z{grid-template-columns:minmax(0,1fr) auto}.z .bar{grid-column:1/-1;order:3}}
 .bar{height:14px;background:#ffffff80;border-radius:999px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--grn);border-radius:999px}
-.zc{background:#ffffffb0;border-radius:14px;padding:0}
-.zc summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;list-style:none}
-.zc summary::-webkit-details-marker{display:none}
-.zc summary::after{content:"▾";font-size:18px;transition:transform .2s}
-.zc[open] summary::after{transform:rotate(180deg)}
+.zc{background:#ffffffb0;border-radius:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px}
 .zn{font-size:20px;font-weight:700}.zn small,.zp small{display:block;font-size:14px;font-weight:600}
 .zp{margin-left:auto;text-align:right;font-weight:700;font-size:18px}
-.zc p{margin:0;padding:0 16px 14px;font-weight:400!important;font-size:15px;line-height:1.5}
-.zo{font-weight:400!important;margin:4px 0 0}
+.zs{margin-top:16px;display:grid;gap:6px;font-weight:700;font-size:17px}
+.zs input{min-height:50px;font-size:17px;border-radius:12px;border:2px solid #22301c;background:#fff;color:#22301c;padding:8px 14px;font-weight:400;font-family:inherit}
+.ac{position:relative;display:block}.ac input{width:100%;box-sizing:border-box}
+.acl{list-style:none;margin:4px 0 0;padding:4px;background:#fff;border:2px solid var(--line);border-radius:12px;box-shadow:0 6px 18px #0002;position:absolute;left:0;right:0;z-index:20;max-height:260px;overflow:auto}
+.acl[hidden]{display:none}
+.acl li{padding:10px 12px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-weight:600;color:#22301c;font-size:16px}
+.acl li small{font-weight:700;white-space:nowrap;color:var(--grn)}
+.acl li:hover,.acl li[aria-selected=true]{background:#e8f687}
+.acl li.none{cursor:default;font-weight:400;display:block}
+.acl li.none:hover{background:none}
+.zr{font-weight:700;font-size:17px;min-height:1.4em;margin:0}
+.colz{font-size:14px;font-weight:700;color:var(--grn);min-height:1.2em}
+.colz.otra{color:var(--soft)}
 
 footer{background:#22301c;color:#e8eedd;font-size:15px}
 footer img{height:90px;width:auto;margin-bottom:8px}
@@ -268,8 +275,12 @@ textarea{min-height:70px;resize:vertical}
 <section class="band zones" id="entregas">
   <div class="in">
     <h2>Entregas a domicilio</h2>
-    <p>Llevamos tu pedido desde el Mercado Bonanza. El costo de envío depende de tu colonia. Toca una zona para ver sus colonias.</p>
+    <p>Llevamos tu pedido desde el Mercado Bonanza. El costo de envío depende de tu zona.</p>
     <div class="zl" id="zones"></div>
+    <div class="zs"><label for="buscaCol">¿En qué zona estoy? Escribe tu colonia</label>
+      <div class="ac"><input id="buscaCol" type="search" placeholder="Ej. Las Américas" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="buscaColL" aria-autocomplete="list"><ul class="acl" id="buscaColL" role="listbox" hidden></ul></div>
+      <p class="zr" id="buscaColR" aria-live="polite"></p>
+    </div>
   </div>
 </section>
 
@@ -308,7 +319,7 @@ textarea{min-height:70px;resize:vertical}
         <label>Tu nombre<input id="nombre" autocomplete="name" required></label>
         <label>Teléfono<input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="10 dígitos"></label>
         <label class="dom">Calle y número<input id="dir" autocomplete="street-address" required></label>
-        <label class="dom">Colonia<select id="colonia" required></select></label>
+        <label class="dom">Colonia<span class="ac"><input id="colonia" placeholder="Escribe tu colonia" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="coloniaL" aria-autocomplete="list" required><ul class="acl" id="coloniaL" role="listbox" hidden></ul></span><span class="colz" id="colZona" aria-live="polite"></span></label>
         <label class="rec">¿Más o menos a qué hora pasas?<select id="hora"></select></label>
         <label>Notas o referencias<textarea id="notas" placeholder="Ej. casa azul, portón negro. Plátanos no muy maduros."></textarea></label>
       </fieldset>
@@ -700,10 +711,45 @@ function renderGrid(){
 }
 
 const recoger = () => { const r = document.querySelector("input[name=entrega]:checked"); return !!r && r.value==="recoger"; };
+/* colonias: buscar sin importar acentos ni mayúsculas */
+const norm = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9ñ ]/g," ").replace(/\s+/g," ").trim();
+const TODAS = ZONAS.flatMap(z=>z.colonias.map(c=>({c, n:norm(c), z})));
+function zonaDe(c){ const n = norm(c); const h = n && TODAS.find(x=>x.n===n); return h ? h : null; }
+function buscar(q){
+  const n = norm(q); if(!n) return [];
+  const w = n.split(" ");
+  return TODAS.filter(x=>w.every(p=>x.n.includes(p))).sort((a,b)=>(b.n.startsWith(n)-a.n.startsWith(n)) || a.c.localeCompare(b.c,"es")).slice(0,8);
+}
 function zona(){
-  const c = $("#colonia").value; if(!c) return null;
-  if(c===OTRA_COLONIA.colonia) return OTRA_COLONIA;
-  const z = ZONAS.find(z=>z.colonias.includes(c)); return z ? {colonia:c, envio:z.envio, minimo:z.minimo, nombre:z.nombre} : null;
+  const c = $("#colonia").value.trim(); if(!c) return null;
+  const h = zonaDe(c);
+  return h ? {colonia:h.c, envio:h.z.envio, minimo:h.z.minimo, nombre:h.z.nombre} : {...OTRA_COLONIA, colonia:c};
+}
+/* lista de sugerencias debajo de un cuadro de texto */
+function autocompletar(inp, ul, alEscoger){
+  let items = [], act = -1;
+  const cerrar = () => { ul.hidden = true; inp.setAttribute("aria-expanded","false"); act = -1; };
+  const pintar = () => {
+    items = buscar(inp.value);
+    if(!norm(inp.value)){ ul.innerHTML = ""; cerrar(); return; }
+    ul.innerHTML = items.length
+      ? items.map((x,i)=>`<li role="option" id="${ul.id}-${i}" data-i="${i}" aria-selected="${i===act}">${esc(x.c)}<small>${esc(x.z.nombre)} · ${money(x.z.envio)}</small></li>`).join("")
+      : `<li class="none">No la encontramos. Puede ser que no lleguemos ahí; pídelo y te confirmamos por WhatsApp.</li>`;
+    ul.hidden = false; inp.setAttribute("aria-expanded","true");
+    if(act>=0) inp.setAttribute("aria-activedescendant", `${ul.id}-${act}`); else inp.removeAttribute("aria-activedescendant");
+  };
+  const escoger = i => { const x = items[i]; if(!x) return; inp.value = x.c; cerrar(); alEscoger(x); };
+  inp.addEventListener("input", ()=>{ act = -1; pintar(); });
+  inp.addEventListener("focus", ()=>{ setTimeout(()=>inp.scrollIntoView({block:"center",behavior:"smooth"}),300); if(norm(inp.value) && !zonaDe(inp.value)) pintar(); });
+  inp.addEventListener("keydown", e=>{
+    if(ul.hidden) return;
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); if(!items.length) return; act = (act + (e.key==="ArrowDown"?1:-1) + items.length) % items.length; pintar(); }
+    else if(e.key==="Enter" && act>=0){ e.preventDefault(); escoger(act); }
+    else if(e.key==="Escape"){ cerrar(); }
+  });
+  ul.addEventListener("mousedown", e=>e.preventDefault());
+  ul.addEventListener("click", e=>{ const li = e.target.closest("li[data-i]"); if(li) escoger(Number(li.dataset.i)); });
+  inp.addEventListener("blur", ()=>setTimeout(cerrar,150));
 }
 const minimo = () => (zona()||{}).minimo || NEGOCIO.pedidoMinimo;
 function totals(){
@@ -751,11 +797,9 @@ function renderInfo(){
   $("#dot").classList.toggle("off",!open);
   $("#openTxt").textContent = open ? `Abierto ahora, hasta las ${h.cierra}` : "Cerrado ahora. Puedes dejar tu pedido listo";
   $("#branches").innerHTML = SUCURSALES.map(s=>`<div class="b"><h3>${esc(s.nombre)}</h3><p>${esc(s.direccion)}</p>${s.telefono?`<p>Tel. ${esc(s.telefono)}</p>`:""}${s.nota?`<p class="note">${esc(s.nota)}</p>`:""}<a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.mapa||s.direccion)}" target="_blank" rel="noopener">Cómo llegar</a></div>`).join("");
-  $("#zones").innerHTML = ZONAS.map(z=>`<details class="zc"><summary><span class="zn">${esc(z.nombre)} <small>${esc(z.distancia)}</small></span><span class="zp">Envío ${money(z.envio)}<small>Mínimo ${money(z.minimo)}</small></span></summary><p>${z.colonias.map(esc).join(", ")}.</p></details>`).join("")
-    + `<p class="zo">¿Tu colonia no aparece? Escoge <strong>Otra colonia</strong> y te confirmamos por WhatsApp si llegamos y cuánto cuesta el envío.</p>`;
+  $("#zones").innerHTML = ZONAS.map(z=>`<div class="zc"><span class="zn">${esc(z.nombre)} <small>${esc(z.distancia)}</small></span><span class="zp">Envío ${money(z.envio)}<small>Mínimo ${money(z.minimo)}</small></span></div>`).join("");
   $("#waTxt").textContent = NEGOCIO.whatsappTexto;
   $("#waLink").href = `https://wa.me/${NEGOCIO.whatsapp}`;
-  $("#colonia").innerHTML = `<option value="">Escoge tu colonia</option>` + ZONAS.map(z=>`<optgroup label="${esc(z.nombre)} · envío ${money(z.envio)}">${[...z.colonias].sort((a,b)=>a.localeCompare(b,"es")).map(c=>`<option>${esc(c)}</option>`).join("")}</optgroup>`).join("") + `<option>${OTRA_COLONIA.colonia}</option>`;
   $("#pay").innerHTML = PAGOS.map((m,i)=>`<label><input type="radio" name="pago" value="${esc(m.id)}" ${i===0?"checked":""}>${esc(m.nombre)}</label>`).join("");
 }
 
@@ -763,6 +807,10 @@ function renderInfo(){
 const FIELDS = ["nombre","tel","dir","colonia","notas"];
 try{ const f = JSON.parse(localStorage.getItem("fc-form")||"{}"); renderInfo(); FIELDS.forEach(k=>{ if(f[k]) $("#"+k).value = f[k]; }); }catch(e){ renderInfo(); }
 const saveForm = () => { try{ localStorage.setItem("fc-form",JSON.stringify({...Object.fromEntries(FIELDS.map(k=>[k,$("#"+k).value])), entrega: recoger()?"recoger":"envio"})); }catch(e){} };
+if($("#colonia").value==="Otra colonia") $("#colonia").value = "";
+autocompletar($("#buscaCol"), $("#buscaColL"), x=>{ $("#buscaColR").textContent = `${x.c}: ${x.z.nombre}, envío ${money(x.z.envio)}, mínimo ${money(x.z.minimo)}.`; });
+$("#buscaCol").addEventListener("input", ()=>{ $("#buscaColR").textContent = ""; });
+autocompletar($("#colonia"), $("#coloniaL"), ()=>{ saveForm(); renderCart(); refreshSend(); });
 try{ const f = JSON.parse(localStorage.getItem("fc-form")||"{}"); if(f.entrega==="recoger") document.querySelector("input[name=entrega][value=recoger]").checked = true; }catch(e){}
 
 function pago(){ const r = document.querySelector('input[name=pago]:checked'); return PAGOS.find(m=>m.id===(r&&r.value)); }
@@ -775,7 +823,7 @@ function mensaje(){
   let txt = `*Nuevo pedido – Frutería California*\n\n${lines.join("\n")}\n\nProductos: ${money(t.sub)}\n${recoger()?"Entrega: recoge en la frutería":`Envío: ${t.envio===null?"por confirmar":t.envio===0?"gratis":money(t.envio)}`}\n*Total aprox.: ${money(t.total)}*\n\n*Cliente:* ${v("nombre")}`;
   if(v("tel")) txt += `\n*Teléfono:* ${v("tel")}`;
   if(recoger()) txt += `\n*Entrega:* Pasa a recoger a ${SUCURSALES[0].direccion}\n*Hora aprox.:* ${v("hora")}`;
-  else txt += `\n*Dirección:* ${v("dir")}\n*Colonia:* ${v("colonia")}`;
+  else txt += `\n*Dirección:* ${v("dir")}\n*Colonia:* ${(zona()||{}).colonia||v("colonia")} (${zona()&&zona().envio!==null?zona().nombre:"fuera de la lista, confirmar envío"})`;
   if(v("notas")) txt += `\n*Notas:* ${v("notas")}`;
   txt += `\n*Pago:* ${m?m.nombre:""}`;
   if(m && m.id==="efectivo" && v("cambio") && !recoger()) txt += ` (paga con ${v("cambio")}, llevar cambio)`;
@@ -805,7 +853,7 @@ function problema(){
   if(!$("#nombre").value.trim()) return "Escribe tu nombre.";
   if(recoger()){ if(!$("#hora").options[1]) return "Por hoy ya no se puede recoger. Escoge envío a domicilio o haz tu pedido mañana."; return v0("hora") ? "" : "Escoge más o menos a qué hora pasas."; }
   if(!$("#dir").value.trim()) return "Escribe tu calle y número.";
-  if(!$("#colonia").value) return "Escoge tu colonia.";
+  if(!$("#colonia").value.trim()) return "Escribe tu colonia.";
   return "";
 }
 
@@ -814,6 +862,9 @@ function refreshSend(){
   a.setAttribute("aria-disabled", p ? "true" : "false");
   a.href = p ? "#" : `https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(mensaje())}`;
   const rc = recoger();
+  const zc = zona(); const cz = $("#colZona");
+  cz.textContent = !zc ? "" : zc.envio===null ? "No está en nuestra lista: te confirmamos el envío por WhatsApp." : `${zc.nombre} · envío ${money(zc.envio)}`;
+  cz.classList.toggle("otra", !!zc && zc.envio===null);
   $("#cambioBox").style.display = (pago()||{}).id==="efectivo" && !rc ? "" : "none";
   $("#form").classList.toggle("recoge", rc);
   $("#datosLeg").textContent = rc ? "Tus datos" : "¿A dónde te lo llevamos?";
