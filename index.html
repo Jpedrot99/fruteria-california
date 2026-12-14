@@ -169,6 +169,8 @@ aside.on{transform:none}
 .del{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 10px;border:2px solid var(--line);border-radius:999px;background:var(--card);color:#d23a1a;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .del svg{width:16px;height:16px}
 .recoge .dom{display:none}
+.rec{display:none}
+.recoge .rec{display:grid}
 .tot{margin:14px 0;display:grid;gap:4px}
 .tot div{display:flex;justify-content:space-between}
 .tot .big{font-size:22px;font-weight:800}
@@ -300,6 +302,7 @@ textarea{min-height:70px;resize:vertical}
         <label>Teléfono<input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="10 dígitos"></label>
         <label class="dom">Calle y número<input id="dir" autocomplete="street-address" required></label>
         <label class="dom">Colonia<select id="colonia" required></select></label>
+        <label class="rec">¿Más o menos a qué hora pasas?<select id="hora"></select></label>
         <label>Notas o referencias<textarea id="notas" placeholder="Ej. casa azul, portón negro. Plátanos no muy maduros."></textarea></label>
       </fieldset>
       <fieldset>
@@ -617,7 +620,7 @@ function mensaje(){
   const v = k => $("#"+k).value.trim();
   let txt = `*Nuevo pedido – Frutería California*\n\n${lines.join("\n")}\n\nProductos: ${money(t.sub)}\n${recoger()?"Entrega: recoge en la frutería":`Envío: ${t.envio===null?"por confirmar":t.envio===0?"gratis":money(t.envio)}`}\n*Total aprox.: ${money(t.total)}*\n\n*Cliente:* ${v("nombre")}`;
   if(v("tel")) txt += `\n*Teléfono:* ${v("tel")}`;
-  if(recoger()) txt += `\n*Entrega:* Pasa a recoger a ${SUCURSALES[0].direccion}`;
+  if(recoger()) txt += `\n*Entrega:* Pasa a recoger a ${SUCURSALES[0].direccion}\n*Hora aprox.:* ${v("hora")}`;
   else txt += `\n*Dirección:* ${v("dir")}\n*Colonia:* ${v("colonia")}`;
   if(v("notas")) txt += `\n*Notas:* ${v("notas")}`;
   txt += `\n*Pago:* ${m?m.nombre:""}`;
@@ -625,11 +628,27 @@ function mensaje(){
   return txt;
 }
 
+const v0 = k => $("#"+k).value.trim();
+// horarios para recoger: cada 30 min, hoy (desde dentro de 30 min) y mañana
+function horas(){
+  const sel = $("#hora"), antes = sel.value, ahora = new Date(), opts = [];
+  const mm = t => { const [h,m] = t.split(":").map(Number); return h*60+m; };
+  const hhmm = x => `${Math.floor(x/60)}:${String(x%60).padStart(2,"0")}`;
+  for(let d=0; d<2; d++){
+    const dia = new Date(ahora); dia.setDate(ahora.getDate()+d);
+    const h = HORARIOS.find(x=>x.dia===dia.getDay()); if(!h || !h.abre) continue;
+    let ini = mm(h.abre); const fin = mm(h.cierra) - 30;
+    if(d===0) ini = Math.max(ini, Math.ceil((ahora.getHours()*60+ahora.getMinutes()+30)/30)*30);
+    for(let x=ini; x<=fin; x+=30) opts.push(`${d?"Mañana":"Hoy"} ${hhmm(x)}`);
+  }
+  sel.innerHTML = `<option value="">Escoge una hora</option>` + opts.map(o=>`<option>${o}</option>`).join("");
+  if(opts.includes(antes)) sel.value = antes;
+}
 function problema(){
   if(!Object.keys(cart).length) return "Agrega al menos un producto.";
   if(!recoger() && totals().sub < NEGOCIO.pedidoMinimo) return `Para envío a domicilio el pedido mínimo es de ${money(NEGOCIO.pedidoMinimo)}.`;
   if(!$("#nombre").value.trim()) return "Escribe tu nombre.";
-  if(recoger()) return "";
+  if(recoger()) return v0("hora") ? "" : "Escoge más o menos a qué hora pasas.";
   if(!$("#dir").value.trim()) return "Escribe tu calle y número.";
   if(!$("#colonia").value) return "Escoge tu colonia.";
   return "";
@@ -644,6 +663,7 @@ function refreshSend(){
   $("#form").classList.toggle("recoge", rc);
   $("#datosLeg").textContent = rc ? "Tus datos" : "¿A dónde te lo llevamos?";
   $("#recogerTxt").hidden = !rc;
+  if(rc) horas();
   $("#recogerTxt").textContent = `Pasa por tu pedido a ${SUCURSALES[0].direccion}${SUCURSALES[0].nota?` Horario: ${SUCURSALES[0].nota}.`:""} Te avisamos por WhatsApp cuando esté listo.`;
 }
 
