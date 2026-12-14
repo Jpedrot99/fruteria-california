@@ -156,6 +156,10 @@ aside.on{transform:none}
 .ci .qty{margin:0;grid-row:span 2;align-self:center}
 .ci .qty button{width:40px;height:40px}
 .ci small{color:var(--soft)}
+.ct{display:flex;align-items:center;gap:10px}
+.del{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 10px;border:2px solid var(--line);border-radius:999px;background:var(--card);color:#d23a1a;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.del svg{width:16px;height:16px}
+.recoge .dom{display:none}
 .tot{margin:14px 0;display:grid;gap:4px}
 .tot div{display:flex;justify-content:space-between}
 .tot .big{font-size:22px;font-weight:800}
@@ -274,11 +278,19 @@ textarea{min-height:70px;resize:vertical}
     <div class="tot" id="tot"></div>
     <form id="form" novalidate>
       <fieldset>
-        <legend>¿A dónde te lo llevamos?</legend>
+        <legend>¿Cómo lo quieres?</legend>
+        <div class="pay">
+          <label><input type="radio" name="entrega" value="envio" checked>Envío a domicilio</label>
+          <label><input type="radio" name="entrega" value="recoger">Recoger en la frutería</label>
+        </div>
+        <p class="note" id="recogerTxt" hidden></p>
+      </fieldset>
+      <fieldset>
+        <legend id="datosLeg">¿A dónde te lo llevamos?</legend>
         <label>Tu nombre<input id="nombre" autocomplete="name" required></label>
         <label>Teléfono<input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="10 dígitos"></label>
-        <label>Calle y número<input id="dir" autocomplete="street-address" required></label>
-        <label>Colonia<select id="colonia" required></select></label>
+        <label class="dom">Calle y número<input id="dir" autocomplete="street-address" required></label>
+        <label class="dom">Colonia<select id="colonia" required></select></label>
         <label>Notas o referencias<textarea id="notas" placeholder="Ej. casa azul, portón negro. Plátanos no muy maduros."></textarea></label>
       </fieldset>
       <fieldset>
@@ -513,10 +525,11 @@ function renderGrid(){
   }).join("") : `<p class="empty">No encontramos ese producto. Escríbenos por WhatsApp y te decimos si hay.</p>`;
 }
 
+const recoger = () => { const r = document.querySelector("input[name=entrega]:checked"); return !!r && r.value==="recoger"; };
 function zona(){ return ZONAS.find(z=>z.colonia===$("#colonia").value); }
 function totals(){
   const sub = Object.entries(cart).reduce((s,[k,q])=>{ const r = parse(k); return r ? s+lineTotal(r.p,r.ix,q) : s; },0);
-  const z = zona(); const envio = z ? z.envio : null;
+  const z = zona(); const envio = recoger() ? 0 : z ? z.envio : null;
   return {sub, envio, total: sub + (envio||0)};
 }
 
@@ -527,10 +540,10 @@ function renderCart(){
   $("#floatCart").classList.toggle("has", n>0);
   $("#items").innerHTML = n ? ids.map(k=>{
     const {p,ix} = parse(k), q = cart[k], name = label(p,ix);
-    return `<div class="ci"><div><strong>${esc(name)}</strong><br><small>${money(p.precio)} ${p.unidad==="kg"?"/ kg":"/ "+p.unidad}${p.pieza||p.pesos?` · aprox. ${kgTxt(kgOf(p,ix,q))}`:""}</small></div>${qtyCtl(p,q,k,name)}<div><small>${money(lineTotal(p,ix,q))}${p.pieza?" aprox.":""}</small></div></div>`;
+    return `<div class="ci"><div><strong>${esc(name)}</strong><br><small>${money(p.precio)} ${p.unidad==="kg"?"/ kg":"/ "+p.unidad}${p.pieza||p.pesos?` · aprox. ${kgTxt(kgOf(p,ix,q))}`:""}</small></div>${qtyCtl(p,q,k,name)}<div class="ct"><small>${money(lineTotal(p,ix,q))}${p.pieza?" aprox.":""}</small><button type="button" class="del" data-del="${esc(k)}" aria-label="Quitar ${esc(name)} del pedido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Quitar</button></div></div>`;
   }).join("") : `<p class="note" style="font-size:16px">Tu carrito está vacío. Agrega productos desde la lista.</p>`;
   const t = totals();
-  $("#tot").innerHTML = n ? `<div><span>Productos</span><span>${money(t.sub)}</span></div><div><span>Envío</span><span>${t.envio===null?"Se confirma por WhatsApp":t.envio===0?"Gratis":money(t.envio)}</span></div><div class="big"><span>Total aprox.</span><span>${money(t.total)}</span></div>` : "";
+  $("#tot").innerHTML = n ? `<div><span>Productos</span><span>${money(t.sub)}</span></div><div><span>${recoger()?"Entrega":"Envío"}</span><span>${recoger()?"Recoges en la frutería":t.envio===null?"Se confirma por WhatsApp":t.envio===0?"Gratis":money(t.envio)}</span></div><div class="big"><span>Total aprox.</span><span>${money(t.total)}</span></div>` : "";
   save();
 }
 
@@ -571,7 +584,8 @@ function renderInfo(){
 /* formulario: recordar datos del cliente en su teléfono */
 const FIELDS = ["nombre","tel","dir","colonia","notas"];
 try{ const f = JSON.parse(localStorage.getItem("fc-form")||"{}"); renderInfo(); FIELDS.forEach(k=>{ if(f[k]) $("#"+k).value = f[k]; }); }catch(e){ renderInfo(); }
-const saveForm = () => { try{ localStorage.setItem("fc-form",JSON.stringify(Object.fromEntries(FIELDS.map(k=>[k,$("#"+k).value])))); }catch(e){} };
+const saveForm = () => { try{ localStorage.setItem("fc-form",JSON.stringify({...Object.fromEntries(FIELDS.map(k=>[k,$("#"+k).value])), entrega: recoger()?"recoger":"envio"})); }catch(e){} };
+try{ const f = JSON.parse(localStorage.getItem("fc-form")||"{}"); if(f.entrega==="recoger") document.querySelector("input[name=entrega][value=recoger]").checked = true; }catch(e){}
 
 function pago(){ const r = document.querySelector('input[name=pago]:checked'); return PAGOS.find(m=>m.id===(r&&r.value)); }
 
@@ -580,19 +594,21 @@ function mensaje(){
   const lines = Object.entries(cart).map(([k,q])=>{ const {p,ix}=parse(k); if(p.pesos) return `• $${q} de ${label(p,ix)}`;
     return `• ${qtyTxt(p,q)} de ${label(p,ix)}${p.pieza?`, aprox. ${kgTxt(kgOf(p,ix,q))}`:""}: ${money(lineTotal(p,ix,q))}${p.pieza?" aprox.":""}`; });
   const v = k => $("#"+k).value.trim();
-  let txt = `*Nuevo pedido – Frutería California*\n\n${lines.join("\n")}\n\nProductos: ${money(t.sub)}\nEnvío: ${t.envio===null?"por confirmar":t.envio===0?"gratis":money(t.envio)}\n*Total aprox.: ${money(t.total)}*\n\n*Cliente:* ${v("nombre")}`;
+  let txt = `*Nuevo pedido – Frutería California*\n\n${lines.join("\n")}\n\nProductos: ${money(t.sub)}\n${recoger()?"Entrega: recoge en la frutería":`Envío: ${t.envio===null?"por confirmar":t.envio===0?"gratis":money(t.envio)}`}\n*Total aprox.: ${money(t.total)}*\n\n*Cliente:* ${v("nombre")}`;
   if(v("tel")) txt += `\n*Teléfono:* ${v("tel")}`;
-  txt += `\n*Dirección:* ${v("dir")}\n*Colonia:* ${v("colonia")}`;
+  if(recoger()) txt += `\n*Entrega:* Pasa a recoger a ${SUCURSALES[0].direccion}`;
+  else txt += `\n*Dirección:* ${v("dir")}\n*Colonia:* ${v("colonia")}`;
   if(v("notas")) txt += `\n*Notas:* ${v("notas")}`;
   txt += `\n*Pago:* ${m?m.nombre:""}`;
-  if(m && m.id==="efectivo" && v("cambio")) txt += ` (paga con ${v("cambio")}, llevar cambio)`;
+  if(m && m.id==="efectivo" && v("cambio") && !recoger()) txt += ` (paga con ${v("cambio")}, llevar cambio)`;
   return txt;
 }
 
 function problema(){
   if(!Object.keys(cart).length) return "Agrega al menos un producto.";
-  if(totals().sub < NEGOCIO.pedidoMinimo) return `El pedido mínimo es de ${money(NEGOCIO.pedidoMinimo)}.`;
+  if(!recoger() && totals().sub < NEGOCIO.pedidoMinimo) return `Para envío a domicilio el pedido mínimo es de ${money(NEGOCIO.pedidoMinimo)}.`;
   if(!$("#nombre").value.trim()) return "Escribe tu nombre.";
+  if(recoger()) return "";
   if(!$("#dir").value.trim()) return "Escribe tu calle y número.";
   if(!$("#colonia").value) return "Escoge tu colonia.";
   return "";
@@ -602,7 +618,12 @@ function refreshSend(){
   const p = problema(); const a = $("#send");
   a.setAttribute("aria-disabled", p ? "true" : "false");
   a.href = p ? "#" : `https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(mensaje())}`;
-  $("#cambioBox").style.display = (pago()||{}).id==="efectivo" ? "" : "none";
+  const rc = recoger();
+  $("#cambioBox").style.display = (pago()||{}).id==="efectivo" && !rc ? "" : "none";
+  $("#form").classList.toggle("recoge", rc);
+  $("#datosLeg").textContent = rc ? "Tus datos" : "¿A dónde te lo llevamos?";
+  $("#recogerTxt").hidden = !rc;
+  $("#recogerTxt").textContent = `Pasa por tu pedido a ${SUCURSALES[0].direccion}${SUCURSALES[0].nota?` Horario: ${SUCURSALES[0].nota}.`:""} Te avisamos por WhatsApp cuando esté listo.`;
 }
 
 function openCart(on){
@@ -613,6 +634,7 @@ function openCart(on){
 
 /* eventos */
 document.addEventListener("click", e=>{
+  const dl = e.target.closest("[data-del]"); if(dl){ delete cart[dl.dataset.del]; renderGrid(); renderCart(); refreshSend(); const n = document.querySelector("#items .del") || $("#closeCart"); n.focus(); return; }
   const b = e.target.closest("[data-d]"); if(b){ change(b.dataset.k, Number(b.dataset.d)); refreshSend(); return; }
   const md = e.target.closest("button[data-m]"); if(md){ modo[md.dataset.id] = md.dataset.m; renderGrid(); const f = document.querySelector(`button[data-m="${md.dataset.m}"][data-id="${md.dataset.id}"]`); if(f) f.focus(); return; }
   const c = e.target.closest("[data-c]"); if(c){ cat = c.dataset.c; renderChips(); renderGrid(); }
