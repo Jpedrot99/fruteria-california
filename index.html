@@ -318,20 +318,20 @@ const CUARTOS = {titulo:"Tamaño", valores:[{n:"Completa",factor:1},{n:"1/2",fac
 // pieza: (opcional) el cliente lo pide por pieza; es el peso aproximado de una pieza en kg.
 //        Se cobra según lo que pese; en la página sale un total aproximado.
 const PRODUCTOS = [
-  {id:"jicama",   nombre:"Jícama",                  cat:"Verduras", precio:25, unidad:"kg", pieza:1,   color:"#c9a26b", forma:"redondo"},
-  {id:"papaya",   nombre:"Papaya",                  cat:"Frutas",   precio:28, unidad:"kg", pieza:1.8, color:"#ff8a3d", forma:"largo", foto:"fotos/papaya.webp", opciones:[MITAD, MADUREZ]},
+  {id:"jicama",   nombre:"Jícama",                  cat:"Verduras", precio:25, unidad:"kg", pieza:0.32,   color:"#c9a26b", forma:"redondo"},
+  {id:"papaya",   nombre:"Papaya",                  cat:"Frutas",   precio:28, unidad:"kg", pieza:2, color:"#ff8a3d", forma:"largo", foto:"fotos/papaya.webp", opciones:[MITAD, MADUREZ]},
   {id:"sandia",   nombre:"Sandía",                  cat:"Frutas",   precio:18, unidad:"kg", pieza:7,   color:"#2e7d32", forma:"redondo", foto:"fotos/sandia.webp", opciones:[CUARTOS]},
   {id:"melon",    nombre:"Melón",                   cat:"Frutas",   precio:30, unidad:"kg", pieza:1.5, color:"#e8c27a", forma:"redondo", opciones:[MITAD, MADUREZ]},
   {id:"platano",  nombre:"Plátano",                 cat:"Frutas",   precio:22, unidad:"kg", color:"#ffd23f", forma:"largo", foto:"fotos/platano.webp", opciones:[MADUREZ]},
   {id:"toronja",  nombre:"Toronja",                 cat:"Frutas",   precio:30, unidad:"kg", color:"#f7a35c", forma:"redondo"},
-  {id:"pina",     nombre:"Piña miel",               cat:"Frutas",   precio:27, unidad:"kg", pieza:1.5, color:"#e6a623", forma:"redondo", foto:"fotos/pina.webp"},
-  {id:"mamey",    nombre:"Mamey",                   cat:"Frutas",   precio:80, unidad:"kg", pieza:0.6, color:"#8a5a3c", forma:"largo", opciones:[MADUREZ]},
+  {id:"pina",     nombre:"Piña miel",               cat:"Frutas",   precio:27, unidad:"kg", pieza:1.8, color:"#e6a623", forma:"redondo", foto:"fotos/pina.webp"},
+  {id:"mamey",    nombre:"Mamey",                   cat:"Frutas",   precio:80, unidad:"kg", pieza:0.7, color:"#8a5a3c", forma:"largo", opciones:[MADUREZ]},
   {id:"dominico", nombre:"Plátano dominico",        cat:"Frutas",   precio:35, unidad:"kg", color:"#ffe14d", forma:"largo", opciones:[MADUREZ]},
   {id:"lima",     nombre:"Lima",                    cat:"Frutas",   precio:35, unidad:"kg", color:"#c8d84a", forma:"redondo"},
   {id:"kiwi",     nombre:"Kiwi",                    cat:"Frutas",   precio:70, unidad:"kg", color:"#8a6b3e", forma:"redondo"},
   {id:"macho",    nombre:"Plátano macho",           cat:"Frutas",   precio:28, unidad:"kg", color:"#e0c341", forma:"largo", opciones:[MADUREZ]},
   {id:"pepino",   nombre:"Pepino",                  cat:"Verduras", precio:20, unidad:"kg", pieza:0.3, color:"#2f6b2f", forma:"largo"},
-  {id:"sandiap",  nombre:"Sandía personal",         cat:"Frutas",   precio:22, unidad:"kg", pieza:2,   color:"#3a8a3a", forma:"redondo"},
+  {id:"sandiap",  nombre:"Sandía personal",         cat:"Frutas",   precio:22, unidad:"kg", pieza:2.5,   color:"#3a8a3a", forma:"redondo"},
   {id:"repollo",  nombre:"Repollo o col",           cat:"Verduras", precio:20, unidad:"kg", pieza:1.2, color:"#b5d98a", forma:"redondo", opciones:[MITAD]},
   {id:"aguacate", nombre:"Aguacate",                cat:"Verduras", precio:70, unidad:"kg", color:"#3b5d23", forma:"redondo", foto:"fotos/aguacate.webp", opciones:[MADUREZ]},
   {id:"limonc",   nombre:"Limón con semilla",       cat:"Frutas",   precio:30, unidad:"kg", color:"#5d9e2f", forma:"redondo"},
@@ -347,7 +347,7 @@ const PRODUCTOS = [
   {id:"pera",     nombre:"Pera",                    cat:"Frutas",   precio:45, unidad:"kg", color:"#c7cf4a", forma:"redondo", opciones:[MADUREZ]},
   {id:"mzgranny", nombre:"Manzana granny smith",    cat:"Frutas",   precio:55, unidad:"kg", color:"#8cc63f", forma:"redondo"},
   {id:"coliflor", nombre:"Coliflor",                cat:"Verduras", precio:35, unidad:"kg", pieza:0.8, color:"#efe6d2", forma:"racimo"},
-  {id:"brocoli",  nombre:"Brócoli",                 cat:"Verduras", precio:40, unidad:"kg", pieza:0.5, color:"#2f7d32", forma:"racimo"}
+  {id:"brocoli",  nombre:"Brócoli",                 cat:"Verduras", precio:40, unidad:"kg", pieza:0.45, color:"#2f7d32", forma:"racimo"}
 ];
 
 // dia: 0 = domingo, 1 = lunes … 6 = sábado. Usa null si cierra.
@@ -450,7 +450,7 @@ function renderGrid(){
   const list = PRODUCTOS.filter(p => (cat==="Todo"||p.cat===cat) && (!q || p.nombre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").includes(q)));
   $("#grid").innerHTML = list.length ? list.map(p=>{
     const ix = selOf(p), k = keyOf(p.id,ix), n = cart[k]||0;
-    return `<article class="p"><div class="pic" style="--pb:${PASTEL[PRODUCTOS.indexOf(p)%PASTEL.length]}">${pic(p)}</div><h3>${esc(p.nombre)}</h3><div class="price">${money(p.precio)} <small>${POR[p.unidad]||""}</small></div>${p.pieza?`<p class="pz">Se pide por pieza. Pesa aprox. ${kgTxt(p.pieza*factorOf(p,ix))}, se cobra según su peso.</p>`:""}${optCtl(p,ix)}${n?qtyCtl(p,n,k,label(p,ix)):`<button type="button" class="add" data-d="1" data-k="${esc(k)}">Agregar</button>`}</article>`;
+    return `<article class="p"><div class="pic" style="--pb:${PASTEL[PRODUCTOS.indexOf(p)%PASTEL.length]}">${pic(p)}</div><h3>${esc(p.nombre)}</h3><div class="price">${money(p.precio)} <small>${POR[p.unidad]||""}</small></div>${p.pieza?`<p class="pz">Se pide por pieza y se cobra según su peso.</p>`:""}${optCtl(p,ix)}${n?qtyCtl(p,n,k,label(p,ix)):`<button type="button" class="add" data-d="1" data-k="${esc(k)}">Agregar</button>`}</article>`;
   }).join("") : `<p class="empty">No encontramos ese producto. Escríbenos por WhatsApp y te decimos si hay.</p>`;
 }
 
