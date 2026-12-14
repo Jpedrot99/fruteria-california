@@ -144,7 +144,15 @@ nav a:hover{background:light-dark(#e8f687,#34472b)}
 @media(max-width:560px){.z{grid-template-columns:minmax(0,1fr) auto}.z .bar{grid-column:1/-1;order:3}}
 .bar{height:14px;background:#ffffff80;border-radius:999px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--grn);border-radius:999px}
-.z strong{font-size:18px}
+.zc{background:#ffffffb0;border-radius:14px;padding:0}
+.zc summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;list-style:none}
+.zc summary::-webkit-details-marker{display:none}
+.zc summary::after{content:"▾";font-size:18px;transition:transform .2s}
+.zc[open] summary::after{transform:rotate(180deg)}
+.zn{font-size:20px;font-weight:700}.zn small,.zp small{display:block;font-size:14px;font-weight:600}
+.zp{margin-left:auto;text-align:right;font-weight:700;font-size:18px}
+.zc p{margin:0;padding:0 16px 14px;font-weight:400!important;font-size:15px;line-height:1.5}
+.zo{font-weight:400!important;margin:4px 0 0}
 
 footer{background:#22301c;color:#e8eedd;font-size:15px}
 footer img{height:90px;width:auto;margin-bottom:8px}
@@ -205,7 +213,7 @@ textarea{min-height:70px;resize:vertical}
   <button class="cartbtn" id="openCart" type="button" aria-label="Ver carrito">Carrito <b id="count">0</b></button>
 </header>
 
-<div class="sample">Versión de prueba: los productos, precios y zonas de entrega son de ejemplo.</div>
+<div class="sample">Versión de prueba: los productos y precios son de ejemplo.</div>
 
 <section class="band hero" id="inicio">
   <div class="in">
@@ -260,9 +268,8 @@ textarea{min-height:70px;resize:vertical}
 <section class="band zones" id="entregas">
   <div class="in">
     <h2>Entregas a domicilio</h2>
-    <p>Costo de envío según tu colonia. Pedido mínimo <strong id="minTxt"></strong>.</p>
+    <p>Llevamos tu pedido desde el Mercado Bonanza. El costo de envío depende de tu colonia. Toca una zona para ver sus colonias.</p>
     <div class="zl" id="zones"></div>
-    <p class="note" style="color:#22301c">Colonias y costos de ejemplo.</p>
   </div>
 </section>
 
@@ -446,13 +453,156 @@ const SUCURSALES = [
   {nombre:"Frutería California", direccion:"Mercado Bonanza, Canario s/n, Pilar Blanco, 20289 Aguascalientes, Ags.", mapa:"Mercado Bonanza, Canario, Pilar Blanco, 20289 Aguascalientes, Ags.", telefono:"", nota:"Lunes a domingo, de 8:00 a 17:00"}
 ];
 
+// Zonas de entrega, contando desde el Mercado Bonanza.
+// envio = costo del envío; minimo = pedido mínimo para esa zona.
+// Para mover una colonia de zona, córtala de una lista y pégala en otra.
 const ZONAS = [
-  {colonia:"Centro",          envio:0},
-  {colonia:"Jardines",        envio:25},
-  {colonia:"Las Flores",      envio:30},
-  {colonia:"Lomas del Valle", envio:40},
-  {colonia:"Otra colonia",    envio:null}  // null = se confirma por WhatsApp
+  {nombre:"Zona 1", distancia:"hasta 1.5 km", envio:20, minimo:150, colonias:[
+      "Pilar Blanco",
+      "Pilar Blanco INFONAVIT",
+      "INFONAVIT Potreros del Oeste",
+      "Villas del Oeste",
+      "Prados de Villasunción",
+      "Trojes del Sur",
+      "San Pedro",
+      "La Estancia",
+      "Villas de Santa Rosa",
+      "Vistas del Sur",
+      "Martínez Domínguez",
+      "Rinconada del Sur",
+      "Torres de San Francisco",
+      "Bulevares 1a Sección",
+      "Bulevares 2a Sección",
+      "Insurgentes",
+      "Prados del Sur",
+      "Villas del Encino",
+      "Jardines del Sur",
+      "Villas San Antonio",
+      "La Casita"
+  ]},
+  {nombre:"Zona 2", distancia:"de 1.5 a 3 km", envio:35, minimo:150, colonias:[
+      "Villa Jardín",
+      "Agricultura",
+      "Valle Dorado",
+      "El Dorado 1a Sección",
+      "El Dorado 2a Sección",
+      "Las Américas",
+      "Jardines de Santa Elena",
+      "Santa Elena",
+      "Bulevar",
+      "Las Torres",
+      "La Fuente",
+      "Las Flores",
+      "Obraje",
+      "Versalles 1a Sección",
+      "Versalles 2a Sección",
+      "Paseos de Santa Mónica",
+      "Rinconada Santa Mónica",
+      "Rancho Santa Mónica",
+      "Bosque Real",
+      "Vicente Guerrero",
+      "Barlovento",
+      "José López Portillo",
+      "Montebello",
+      "Nueva España",
+      "Educación Álamos",
+      "España",
+      "Pirules INFONAVIT",
+      "Residencial Los Pirules",
+      "Hermanos Carreón",
+      "La Barranca de Guadalupe",
+      "Olinda",
+      "Jardines de Alejandría",
+      "Jardines del Parque",
+      "Residencial del Parque",
+      "Pirámides",
+      "Jardines de la Asunción",
+      "Jardines de las Fuentes",
+      "Jardines de las Bugambilias",
+      "Jardines de Aguascalientes",
+      "Fuentes de la Asunción",
+      "Lindavista",
+      "Jardines de la Luz",
+      "El Caminero",
+      "Jardines del Sol",
+      "Rinconada El Cedazo",
+      "Triana",
+      "Casa Blanca",
+      "Jardines de Casablanca",
+      "Bosques Providencia",
+      "Australis",
+      "Villas de San José",
+      "San Francisco del Arenal",
+      "Ciudad Industrial",
+      "Central de Abastos",
+      "Rústicos Calpulli"
+  ]},
+  {nombre:"Zona 3", distancia:"de 3 a 4.5 km", envio:50, minimo:300, colonias:[
+      "Circunvalación Poniente",
+      "Los Laureles",
+      "Vivienda Popular",
+      "San Fernando INFONAVIT",
+      "Modelo",
+      "Residencial del Valle I",
+      "Residencial del Valle II",
+      "San Marcos",
+      "El Llanito",
+      "Zona Centro",
+      "Guadalupe",
+      "Gómez",
+      "Moderno",
+      "Guadalupe Posada",
+      "La Purísima",
+      "Villas del Mediterráneo",
+      "Caranday",
+      "Santa Imelda",
+      "Canteras de Santa Imelda",
+      "Villas de la Cantera",
+      "Canteras de San José",
+      "Canteras de San Javier",
+      "Francisco Villa",
+      "Los Eucaliptos",
+      "Santa Bárbara",
+      "Cantelli Residencial",
+      "Lic. Manuel Gómez Morín",
+      "Loma Bonita",
+      "El Edén",
+      "Ojo de Agua",
+      "IV Centenario",
+      "La Salud",
+      "Los Virreyes",
+      "La Luna",
+      "Jardines de Triana",
+      "Jardines de la Convención",
+      "Vista del Sol 1a Sección",
+      "Vista del Sol 2a Sección",
+      "Vista del Sol 3a Sección",
+      "Misión de Santa Fe",
+      "Misión de Santa Lucía",
+      "Jardines de Casanueva",
+      "Jesús Terán Peredo",
+      "Héroes de Aguascalientes",
+      "Vivienda Militar",
+      "Lázaro Cárdenas",
+      "Gámez",
+      "San Luis",
+      "Jesús Gómez Portugal",
+      "Jardines de la Cruz",
+      "Morelos I",
+      "Morelos 2a Sección",
+      "Lomas de Vistabella",
+      "Lomas del Mirador",
+      "INFONAVIT Los Volcanes",
+      "Villas de Bonaterra",
+      "Villa Sur",
+      "San Francisco de los Arteaga",
+      "Lucerna",
+      "Lomas del Sur",
+      "San Sebastián"
+  ]}
 ];
+// Si la colonia no está en la lista: el envío se confirma por WhatsApp.
+const OTRA_COLONIA = {colonia:"Otra colonia", envio:null, minimo:150};
 
 // Pagos. Hoy todo se paga al recibir.
 // Para cobrar con tarjeta en línea después (Mercado Pago o Stripe),
@@ -550,7 +700,12 @@ function renderGrid(){
 }
 
 const recoger = () => { const r = document.querySelector("input[name=entrega]:checked"); return !!r && r.value==="recoger"; };
-function zona(){ return ZONAS.find(z=>z.colonia===$("#colonia").value); }
+function zona(){
+  const c = $("#colonia").value; if(!c) return null;
+  if(c===OTRA_COLONIA.colonia) return OTRA_COLONIA;
+  const z = ZONAS.find(z=>z.colonias.includes(c)); return z ? {colonia:c, envio:z.envio, minimo:z.minimo, nombre:z.nombre} : null;
+}
+const minimo = () => (zona()||{}).minimo || NEGOCIO.pedidoMinimo;
 function totals(){
   const sub = Object.entries(cart).reduce((s,[k,q])=>{ const r = parse(k); return r ? s+lineTotal(r.p,r.ix,q) : s; },0);
   const z = zona(); const envio = recoger() ? 0 : z ? z.envio : null;
@@ -596,12 +751,11 @@ function renderInfo(){
   $("#dot").classList.toggle("off",!open);
   $("#openTxt").textContent = open ? `Abierto ahora, hasta las ${h.cierra}` : "Cerrado ahora. Puedes dejar tu pedido listo";
   $("#branches").innerHTML = SUCURSALES.map(s=>`<div class="b"><h3>${esc(s.nombre)}</h3><p>${esc(s.direccion)}</p>${s.telefono?`<p>Tel. ${esc(s.telefono)}</p>`:""}${s.nota?`<p class="note">${esc(s.nota)}</p>`:""}<a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.mapa||s.direccion)}" target="_blank" rel="noopener">Cómo llegar</a></div>`).join("");
-  const max = Math.max(...ZONAS.map(z=>z.envio||0)) || 1;
-  $("#zones").innerHTML = ZONAS.map(z=>`<div class="z"><span>${esc(z.colonia)}</span><div class="bar"><i style="width:${z.envio===null?0:Math.max(4,z.envio/max*100)}%"></i></div><strong>${z.envio===null?"Por confirmar":z.envio===0?"Gratis":money(z.envio)}</strong></div>`).join("");
-  $("#minTxt").textContent = money(NEGOCIO.pedidoMinimo);
+  $("#zones").innerHTML = ZONAS.map(z=>`<details class="zc"><summary><span class="zn">${esc(z.nombre)} <small>${esc(z.distancia)}</small></span><span class="zp">Envío ${money(z.envio)}<small>Mínimo ${money(z.minimo)}</small></span></summary><p>${z.colonias.map(esc).join(", ")}.</p></details>`).join("")
+    + `<p class="zo">¿Tu colonia no aparece? Escoge <strong>Otra colonia</strong> y te confirmamos por WhatsApp si llegamos y cuánto cuesta el envío.</p>`;
   $("#waTxt").textContent = NEGOCIO.whatsappTexto;
   $("#waLink").href = `https://wa.me/${NEGOCIO.whatsapp}`;
-  $("#colonia").innerHTML = `<option value="">Escoge tu colonia</option>` + ZONAS.map(z=>`<option>${esc(z.colonia)}</option>`).join("");
+  $("#colonia").innerHTML = `<option value="">Escoge tu colonia</option>` + ZONAS.map(z=>`<optgroup label="${esc(z.nombre)} · envío ${money(z.envio)}">${[...z.colonias].sort((a,b)=>a.localeCompare(b,"es")).map(c=>`<option>${esc(c)}</option>`).join("")}</optgroup>`).join("") + `<option>${OTRA_COLONIA.colonia}</option>`;
   $("#pay").innerHTML = PAGOS.map((m,i)=>`<label><input type="radio" name="pago" value="${esc(m.id)}" ${i===0?"checked":""}>${esc(m.nombre)}</label>`).join("");
 }
 
@@ -647,7 +801,7 @@ function horas(){
 }
 function problema(){
   if(!Object.keys(cart).length) return "Agrega al menos un producto.";
-  if(!recoger() && totals().sub < NEGOCIO.pedidoMinimo) return `Para envío a domicilio el pedido mínimo es de ${money(NEGOCIO.pedidoMinimo)}.`;
+  if(!recoger() && totals().sub < minimo()) return `Para envío a ${zona()?"tu colonia":"domicilio"} el pedido mínimo es de ${money(minimo())}.`;
   if(!$("#nombre").value.trim()) return "Escribe tu nombre.";
   if(recoger()){ if(!$("#hora").options[1]) return "Por hoy ya no se puede recoger. Escoge envío a domicilio o haz tu pedido mañana."; return v0("hora") ? "" : "Escoge más o menos a qué hora pasas."; }
   if(!$("#dir").value.trim()) return "Escribe tu calle y número.";
