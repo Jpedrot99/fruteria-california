@@ -542,7 +542,7 @@ function updateCard(id){
 }
 function renderGrid(){
   const q = query.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
-  const list = [...PRODUCTOS].sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")).sort((a,b)=>(a.oculto?1:0)-(b.oculto?1:0)).filter(p => (cat==="Todo"||p.cat===cat) && (!q || p.nombre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").includes(q)));
+  const list = [...PRODUCTOS].sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")).filter(p => (cat==="Todo"||p.cat===cat) && (!q || p.nombre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").includes(q)));
   $("#grid").innerHTML = list.length ? list.map(p=>`<article class="p${p.oculto?" agotado":""}"><div class="pic" style="--pb:${PASTEL[PRODUCTOS.indexOf(p)%PASTEL.length]}">${pic(p)}${p.oculto?`<span class="badge">Agotado</span>`:""}</div><h3>${esc(p.nombre)}</h3><div class="price" data-pr="${esc(p.id)}">${priceHTML(p)}</div><div class="ctl" data-card="${esc(p.id)}">${cardCtl(p)}</div></article>`).join("") : `<p class="empty">No encontramos ese producto. Escríbenos por WhatsApp y te decimos si hay.</p>`;
 }
 
