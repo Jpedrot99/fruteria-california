@@ -96,6 +96,11 @@ nav a:hover{background:light-dark(#e8f687,#34472b)}
 .p h3{font-family:"Josefin Sans",sans-serif;font-weight:700;font-size:17px;line-height:1.25;min-height:2.5em;margin:4px 0 0}
 .pz{margin:0;font-size:13px;line-height:1.35;color:var(--soft)}
 .opt{font-size:13px;color:var(--soft);gap:2px}
+.ctl{display:contents}
+*{-webkit-tap-highlight-color:transparent}
+.cargando{display:inline-block;width:5.5em;height:.9em;border-radius:6px;background:var(--line);animation:pulso 1s ease-in-out infinite alternate}
+@keyframes pulso{from{opacity:.5}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.cargando{animation:none}}
 .modo{display:flex;background:#fff;border:2px solid var(--lima);border-radius:999px;padding:2px;gap:2px}
 .modo button{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;font:inherit;font-size:14px;font-weight:700;color:var(--soft);cursor:pointer}
 .modo button[aria-pressed="true"]{background:var(--grn);color:#fff}
@@ -519,14 +524,21 @@ function renderChips(){
   $("#chips").innerHTML = ["Todo",...CATEGORIAS].map(c=>`<button type="button" class="chip" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
 }
 
+function cardCtl(p){
+  const ix = selOf(p), m = p.alt ? (modo[p.id]||"") : "", e = eff(p,m), k = keyOf(p.id,ix,m), n = cart[k]||0;
+  const tg = p.alt ? `<div class="modo" role="group" aria-label="Cómo pedir ${esc(p.nombre)}"><button type="button" data-m="" data-id="${esc(p.id)}" aria-pressed="${m!=="p"}">${p.pesos?"Pesos":"Kilos"}</button><button type="button" data-m="p" data-id="${esc(p.id)}" aria-pressed="${m==="p"}">Piezas</button></div>` : "";
+  return `${tg}${e.pieza?`<p class="pz">${p.alt?"Por pieza: se cobra según su peso.":"Se pide por pieza y se cobra según su peso."}</p>`:""}${e.pesos?`<p class="pz">Se pide por pesos: de $${e.pesos} en $${e.pesos}.</p>`:""}${optCtl(p,ix)}${n?qtyCtl(e,n,k,label(p,ix)):`<button type="button" class="add" data-d="1" data-k="${esc(k)}">Agregar</button>`}`;
+}
+const priceHTML = p => preciosListos ? `${money(p.precio)} <small>${POR[p.unidad]||""}</small>` : `<span class="cargando" aria-label="Cargando precio"></span>`;
+// actualiza solo los botones de una tarjeta (sin redibujar fotos)
+function updateCard(id){
+  const el = document.querySelector(`.ctl[data-card="${id}"]`); const p = byId[id];
+  if(el && p) el.innerHTML = cardCtl(p);
+}
 function renderGrid(){
   const q = query.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
   const list = [...PRODUCTOS].sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")).filter(p => !p.oculto && (cat==="Todo"||p.cat===cat) && (!q || p.nombre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").includes(q)));
-  $("#grid").innerHTML = list.length ? list.map(p=>{
-    const ix = selOf(p), m = p.alt ? (modo[p.id]||"") : "", e = eff(p,m), k = keyOf(p.id,ix,m), n = cart[k]||0;
-    const tg = p.alt ? `<div class="modo" role="group" aria-label="Cómo pedir ${esc(p.nombre)}"><button type="button" data-m="" data-id="${esc(p.id)}" aria-pressed="${m!=="p"}">${p.pesos?"Pesos":"Kilos"}</button><button type="button" data-m="p" data-id="${esc(p.id)}" aria-pressed="${m==="p"}">Piezas</button></div>` : "";
-    return `<article class="p"><div class="pic" style="--pb:${PASTEL[PRODUCTOS.indexOf(p)%PASTEL.length]}">${pic(p)}</div><h3>${esc(p.nombre)}</h3><div class="price">${money(p.precio)} <small>${POR[p.unidad]||""}</small></div>${tg}${e.pieza?`<p class="pz">${p.alt?"Por pieza: se cobra según su peso.":"Se pide por pieza y se cobra según su peso."}</p>`:""}${e.pesos?`<p class="pz">Se pide por pesos: de $${e.pesos} en $${e.pesos}.</p>`:""}${optCtl(p,ix)}${n?qtyCtl(e,n,k,label(p,ix)):`<button type="button" class="add" data-d="1" data-k="${esc(k)}">Agregar</button>`}</article>`;
-  }).join("") : `<p class="empty">No encontramos ese producto. Escríbenos por WhatsApp y te decimos si hay.</p>`;
+  $("#grid").innerHTML = list.length ? list.map(p=>`<article class="p"><div class="pic" style="--pb:${PASTEL[PRODUCTOS.indexOf(p)%PASTEL.length]}">${pic(p)}</div><h3>${esc(p.nombre)}</h3><div class="price" data-pr="${esc(p.id)}">${priceHTML(p)}</div><div class="ctl" data-card="${esc(p.id)}">${cardCtl(p)}</div></article>`).join("") : `<p class="empty">No encontramos ese producto. Escríbenos por WhatsApp y te decimos si hay.</p>`;
 }
 
 const recoger = () => { const r = document.querySelector("input[name=entrega]:checked"); return !!r && r.value==="recoger"; };
@@ -556,7 +568,7 @@ function change(k,d){
   const st = step(p); const next = Math.max(0, Math.round(Math.round(((cart[k]||0) + d*st)/st)*st*100)/100);
   if(next) cart[k] = next; else delete cart[k];
   if(d>0 && next===step(p)) toast(`${label(p,r.ix)} agregado`);
-  renderGrid(); renderCart();
+  updateCard(r.base.id); renderCart();
 }
 
 let tt;
@@ -638,16 +650,16 @@ function openCart(on){
 
 /* eventos */
 document.addEventListener("click", e=>{
-  const dl = e.target.closest("[data-del]"); if(dl){ delete cart[dl.dataset.del]; renderGrid(); renderCart(); refreshSend(); const n = document.querySelector("#items .del") || $("#closeCart"); n.focus(); return; }
+  const dl = e.target.closest("[data-del]"); if(dl){ const r = parse(dl.dataset.del); delete cart[dl.dataset.del]; if(r) updateCard(r.base.id); renderCart(); refreshSend(); const n = document.querySelector("#items .del") || $("#closeCart"); n.focus(); return; }
   const b = e.target.closest("[data-d]"); if(b){ change(b.dataset.k, Number(b.dataset.d)); refreshSend(); return; }
-  const md = e.target.closest("button[data-m]"); if(md){ modo[md.dataset.id] = md.dataset.m; renderGrid(); const f = document.querySelector(`button[data-m="${md.dataset.m}"][data-id="${md.dataset.id}"]`); if(f) f.focus(); return; }
+  const md = e.target.closest("button[data-m]"); if(md){ modo[md.dataset.id] = md.dataset.m; updateCard(md.dataset.id); const f = document.querySelector(`button[data-m="${md.dataset.m}"][data-id="${md.dataset.id}"]`); if(f) f.focus(); return; }
   const c = e.target.closest("[data-c]"); if(c){ cat = c.dataset.c; renderChips(); renderGrid(); }
 });
 $("#grid").addEventListener("change", e=>{
   const t = e.target.closest("select[data-g]"); if(!t) return;
   const p = byId[t.dataset.id]; if(!p) return;
   const ix = selOf(p).slice(); ix[Number(t.dataset.g)] = Number(t.value); sel[p.id] = ix;
-  const id = t.id; renderGrid(); const f = document.getElementById(id); if(f) f.focus();
+  const id = t.id; updateCard(p.id); const f = document.getElementById(id); if(f) f.focus();
 });
 $("#q").addEventListener("input", e=>{ query = e.target.value; renderGrid(); });
 $("#openCart").addEventListener("click", ()=>openCart(true));
@@ -664,6 +676,13 @@ $("#send").addEventListener("click", e=>{
   if(p){ e.preventDefault(); $("#err").textContent = p; return; }
   toast("Abriendo WhatsApp con tu pedido…");
 });
+
+/* precios guardados de la última visita, para que salgan al instante */
+let preciosListos = !HOJA_PRECIOS;
+function aplicarPrecios(d){ for(const id in d){ const p = byId[id]; if(p){ if(d[id].precio>0) p.precio = d[id].precio; p.oculto = !!d[id].oculto; } } }
+try{ const c = JSON.parse(localStorage.getItem("fc-precios")||"null"); if(c && HOJA_PRECIOS){ aplicarPrecios(c); preciosListos = true; } }catch(e){}
+function preciosLlegaron(){ if(!preciosListos){ preciosListos = true; renderGrid(); } }
+if(!preciosListos) setTimeout(preciosLlegaron, 4000);
 
 renderChips(); renderGrid(); renderCart(); refreshSend();
 
@@ -682,15 +701,20 @@ if(HOJA_PRECIOS){
     const rows = csv(t); const head = (rows.shift()||[]).map(x=>x.trim().toLowerCase());
     const iC = head.findIndex(x=>x.startsWith("clave")), iP = head.findIndex(x=>x.startsWith("precio")), iD = head.findIndex(x=>x.startsWith("disponible"));
     if(iC<0 || iP<0) return;
+    const antes = PRODUCTOS.map(p=>p.oculto?1:0).join(""), d = {};
     rows.forEach(r=>{
       const p = byId[(r[iC]||"").trim()]; if(!p) return;
       let v = String(r[iP]||"").replace(/[^0-9.,]/g,""); if(!v.includes(".")) v = v.replace(",","."); else v = v.replace(/,/g,"");
       const n = parseFloat(v); if(n>0) p.precio = n;
       if(iD>=0) p.oculto = /^\s*no/i.test(r[iD]||"");
+      d[p.id] = {precio:p.precio, oculto:!!p.oculto};
     });
+    try{ localStorage.setItem("fc-precios", JSON.stringify(d)); }catch(e){}
     for(const k in cart){ if(!parse(k)) delete cart[k]; }
-    renderGrid(); renderCart(); refreshSend();
-  }).catch(()=>{});
+    if(!preciosListos || antes !== PRODUCTOS.map(p=>p.oculto?1:0).join("")){ preciosListos = true; renderGrid(); }
+    else document.querySelectorAll("[data-pr]").forEach(el=>{ const p = byId[el.dataset.pr]; if(p) el.innerHTML = priceHTML(p); });
+    renderCart(); refreshSend();
+  }).catch(preciosLlegaron);
 }
 }
 </script>
