@@ -316,6 +316,7 @@ const COLOR   = {titulo:"Color", valores:["Verde","Rojo","Amarillo","Naranja"]};
 
 // precio: siempre por kilo (unidad:"kg"), salvo lo que se vende por caja.
 // pieza: (opcional) el cliente lo pide por pieza; es el peso aproximado de una pieza en kg.
+// pesos: (opcional) se pide por pesos, de cuánto en cuánto: pesos:10 = $10, $20, $30…
 // paso: (opcional) de cuánto en cuánto se pide: 0.5 = de media en media pieza, 0.25 = de cuarto en cuarto.
 //        Se cobra según lo que pese; en la página sale un total aproximado.
 const PRODUCTOS = [
@@ -335,8 +336,8 @@ const PRODUCTOS = [
   {id:"sandiap",  nombre:"Sandía Personal",         cat:"Frutas",   precio:32, unidad:"kg", pieza:1.54,   color:"#3a8a3a", forma:"redondo"},
   {id:"repollo",  nombre:"Repollo o Col",           cat:"Verduras", precio:35, unidad:"kg", pieza:1.8, paso:0.5, color:"#b5d98a", forma:"redondo"},
   {id:"aguacate", nombre:"Aguacate",                cat:"Verduras", precio:54, unidad:"kg", color:"#3b5d23", forma:"redondo", foto:"fotos/aguacate.webp", opciones:[MADUREZ]},
-  {id:"limonc",   nombre:"Limón con Semilla",       cat:"Frutas",   precio:36, unidad:"kg", color:"#5d9e2f", forma:"redondo"},
-  {id:"limons",   nombre:"Limón sin Semilla",       cat:"Frutas",   precio:40, unidad:"kg", color:"#7cbf3a", forma:"redondo"},
+  {id:"limonc",   nombre:"Limón con Semilla",       cat:"Frutas",   precio:36, unidad:"kg", pesos:10, color:"#5d9e2f", forma:"redondo"},
+  {id:"limons",   nombre:"Limón sin Semilla",       cat:"Frutas",   precio:40, unidad:"kg", pesos:10, color:"#7cbf3a", forma:"redondo"},
   {id:"guayaba",  nombre:"Guayaba",                 cat:"Frutas",   precio:56, unidad:"kg", color:"#d8e06a", forma:"redondo", opciones:[MADUREZ]},
   {id:"uva",      nombre:"Uva sin Semilla",         cat:"Frutas",   precio:108, unidad:"kg", color:"#8bc34a", forma:"racimo"},
   {id:"fresa",    nombre:"Fresa",                   cat:"Frutas",   precio:60, unidad:"caja", color:"#e3263a", forma:"redondo", foto:"fotos/fresa.webp"},
@@ -366,7 +367,7 @@ const PRODUCTOS = [
   {id:"tmilpa", nombre:"Tomate de Milpa",                cat:"Verduras", precio:60, unidad:"kg", color:"#7fae3a", forma:"redondo"},
   {id:"ejote",  nombre:"Ejotes",                         cat:"Verduras", precio:69, unidad:"kg", color:"#4f9a3a", forma:"largo"},
   {id:"cmorada", nombre:"Cebolla Morada",                 cat:"Verduras", precio:68, unidad:"kg", color:"#8e2a5a", forma:"redondo", foto:"fotos/cebolla.webp"},
-  {id:"ajo",    nombre:"Ajo",                            cat:"Verduras", precio:120, unidad:"kg", color:"#efe9dc", forma:"redondo"},
+  {id:"ajo",    nombre:"Ajo",                            cat:"Verduras", precio:120, unidad:"kg", pesos:10, color:"#efe9dc", forma:"redondo"},
   {id:"betabel", nombre:"Betabel",                        cat:"Verduras", precio:39.9, unidad:"kg", color:"#7a1f3d", forma:"redondo"},
   {id:"pimiento", nombre:"Pimiento Morrón",                cat:"Verduras", precio:70, unidad:"kg", opciones:[COLOR], color:"#d9301e", forma:"redondo"},
   {id:"apio",   nombre:"Apio",                           cat:"Verduras", precio:39.9, unidad:"kg", pieza:1.02, color:"#9ccf6a", forma:"largo"},
@@ -378,13 +379,13 @@ const PRODUCTOS = [
   {id:"floretes", nombre:"Floretes de Brócoli",            cat:"Verduras", precio:38, unidad:"bolsa", color:"#2f7d32", forma:"racimo"},
   {id:"espbaby", nombre:"Espinaca Baby Popeye",           cat:"Verduras", precio:62, unidad:"bolsa", color:"#3d8b40", forma:"hoja"},
   {id:"espinaca", nombre:"Espinaca Popeye",                cat:"Verduras", precio:35, unidad:"bolsa", color:"#2f6b2f", forma:"hoja"},
-  {id:"poblano", nombre:"Chile Poblano",                  cat:"Chiles", precio:91, unidad:"kg", color:"#1f5a2a", forma:"chile"},
-  {id:"hungaro", nombre:"Chile Húngaro",                  cat:"Chiles", precio:80, unidad:"kg", color:"#e8d84a", forma:"chile"},
-  {id:"anaheim", nombre:"Chile Anaheim",                  cat:"Chiles", precio:80, unidad:"kg", color:"#5aa03a", forma:"chile"},
-  {id:"jalapeno", nombre:"Chile Jalapeño",                 cat:"Chiles", precio:40, unidad:"kg", color:"#2b6e2f", forma:"chile"},
-  {id:"caloro", nombre:"Chile Caloro",                   cat:"Chiles", precio:60, unidad:"kg", color:"#f2c94c", forma:"chile"},
-  {id:"serrano", nombre:"Chile Serrano",                  cat:"Chiles", precio:99, unidad:"kg", color:"#2f8a3a", forma:"chile"},
-  {id:"habanero", nombre:"Chile Habanero",                 cat:"Chiles", precio:129, unidad:"kg", color:"#f28a1d", forma:"chile"},
+  {id:"poblano", nombre:"Chile Poblano",                  cat:"Chiles", precio:91, unidad:"kg", pesos:10, color:"#1f5a2a", forma:"chile"},
+  {id:"hungaro", nombre:"Chile Húngaro",                  cat:"Chiles", precio:80, unidad:"kg", pesos:10, color:"#e8d84a", forma:"chile"},
+  {id:"anaheim", nombre:"Chile Anaheim",                  cat:"Chiles", precio:80, unidad:"kg", pesos:10, color:"#5aa03a", forma:"chile"},
+  {id:"jalapeno", nombre:"Chile Jalapeño",                 cat:"Chiles", precio:40, unidad:"kg", pesos:10, color:"#2b6e2f", forma:"chile"},
+  {id:"caloro", nombre:"Chile Caloro",                   cat:"Chiles", precio:60, unidad:"kg", pesos:10, color:"#f2c94c", forma:"chile"},
+  {id:"serrano", nombre:"Chile Serrano",                  cat:"Chiles", precio:99, unidad:"kg", pesos:10, color:"#2f8a3a", forma:"chile"},
+  {id:"habanero", nombre:"Chile Habanero",                 cat:"Chiles", precio:129, unidad:"kg", pesos:10, color:"#f28a1d", forma:"chile"},
   {id:"arbol",  nombre:"Chile de Árbol 100 g",           cat:"Chiles", precio:25, unidad:"bolsa", color:"#b3261e", forma:"chile"},
   {id:"puya",   nombre:"Chile Puya 100 g",               cat:"Chiles", precio:25, unidad:"bolsa", color:"#8f1d1d", forma:"chile"},
   {id:"guajillo", nombre:"Chile Guajillo 100 g",           cat:"Chiles", precio:22, unidad:"bolsa", color:"#7a1a14", forma:"chile"},
@@ -436,12 +437,12 @@ const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const PASTEL = ["#e8f687","#fee0ff","#c5e0f1","#fff5a3","#dfbace","#e2f4f8"];
 const DIAS = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 const byId = Object.fromEntries(PRODUCTOS.map(p=>[p.id,p]));
-const porKilo = p => p.unidad==="kg" && !p.pieza;
-const step = p => porKilo(p) ? 0.5 : (p.paso||1);
+const porKilo = p => p.unidad==="kg" && !p.pieza && !p.pesos;
+const step = p => p.pesos ? p.pesos : porKilo(p) ? 0.5 : (p.paso||1);
 const UNI = {pza:["pza","pzas"], caja:["caja","cajas"], bolsa:["bolsa","bolsas"], manojo:["manojo","manojos"], charola:["charola","charolas"]};
 const FR = {0.25:"¼", 0.5:"½", 0.75:"¾"};
 const numTxt = q => { const w = Math.floor(q), f = Math.round((q-w)*100)/100; return f ? (w ? `${w} ${FR[f]||f}` : (FR[f]||String(f))) : String(w); };
-const qtyTxt = (p,q) => porKilo(p) ? `${numTxt(q)} kg` : `${numTxt(q)} ${(UNI[p.unidad]||UNI.pza)[q<=1?0:1]}`;
+const qtyTxt = (p,q) => p.pesos ? `$${q}` : porKilo(p) ? `${numTxt(q)} kg` : `${numTxt(q)} ${(UNI[p.unidad]||UNI.pza)[q<=1?0:1]}`;
 const POR = {kg:"el kilo", pza:"la pieza", caja:"la caja", bolsa:"la bolsa", manojo:"el manojo", charola:"la charola"};
 const kgTxt = x => x<1 ? `${Math.round(x*20)*50} g` : `${Math.round(x*10)/10} kg`;
 
@@ -455,8 +456,8 @@ function parse(k){
 }
 function factorOf(p,ix){ let f = 1; opts(p).forEach((g,i)=>{ const v = g.valores[ix[i]||0]; if(v && v.factor) f *= v.factor; }); return f; }
 // kilos aproximados de una línea (solo productos por kilo pedidos por pieza)
-const kgOf = (p,ix,q) => p.pieza ? q*p.pieza*factorOf(p,ix) : q;
-const lineTotal = (p,ix,q) => p.unidad==="kg" ? kgOf(p,ix,q)*p.precio : p.precio*q;
+const kgOf = (p,ix,q) => p.pesos ? q/p.precio : p.pieza ? q*p.pieza*factorOf(p,ix) : q;
+const lineTotal = (p,ix,q) => p.pesos ? q : p.unidad==="kg" ? kgOf(p,ix,q)*p.precio : p.precio*q;
 function label(p,ix){ const g = opts(p); return g.length ? `${p.nombre} (${g.map((gr,i)=>gr.valores[ix[i]].n).join(", ")})` : p.nombre; }
 const sel = {};
 const selOf = p => sel[p.id] || opts(p).map(()=>0);
@@ -499,7 +500,7 @@ function renderGrid(){
   const list = [...PRODUCTOS].sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")).filter(p => (cat==="Todo"||p.cat===cat) && (!q || p.nombre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").includes(q)));
   $("#grid").innerHTML = list.length ? list.map(p=>{
     const ix = selOf(p), k = keyOf(p.id,ix), n = cart[k]||0;
-    return `<article class="p"><div class="pic" style="--pb:${PASTEL[PRODUCTOS.indexOf(p)%PASTEL.length]}">${pic(p)}</div><h3>${esc(p.nombre)}</h3><div class="price">${money(p.precio)} <small>${POR[p.unidad]||""}</small></div>${p.pieza?`<p class="pz">Se pide por pieza y se cobra según su peso.</p>`:""}${optCtl(p,ix)}${n?qtyCtl(p,n,k,label(p,ix)):`<button type="button" class="add" data-d="1" data-k="${esc(k)}">Agregar</button>`}</article>`;
+    return `<article class="p"><div class="pic" style="--pb:${PASTEL[PRODUCTOS.indexOf(p)%PASTEL.length]}">${pic(p)}</div><h3>${esc(p.nombre)}</h3><div class="price">${money(p.precio)} <small>${POR[p.unidad]||""}</small></div>${p.pieza?`<p class="pz">Se pide por pieza y se cobra según su peso.</p>`:""}${p.pesos?`<p class="pz">Se pide por pesos: de $${p.pesos} en $${p.pesos}.</p>`:""}${optCtl(p,ix)}${n?qtyCtl(p,n,k,label(p,ix)):`<button type="button" class="add" data-d="1" data-k="${esc(k)}">Agregar</button>`}</article>`;
   }).join("") : `<p class="empty">No encontramos ese producto. Escríbenos por WhatsApp y te decimos si hay.</p>`;
 }
 
@@ -517,7 +518,7 @@ function renderCart(){
   $("#floatCart").classList.toggle("has", n>0);
   $("#items").innerHTML = n ? ids.map(k=>{
     const {p,ix} = parse(k), q = cart[k], name = label(p,ix);
-    return `<div class="ci"><div><strong>${esc(name)}</strong><br><small>${money(p.precio)} ${p.unidad==="kg"?"/ kg":"/ "+p.unidad}${p.pieza?` · aprox. ${kgTxt(kgOf(p,ix,q))}`:""}</small></div>${qtyCtl(p,q,k,name)}<div><small>${money(lineTotal(p,ix,q))}${p.pieza?" aprox.":""}</small></div></div>`;
+    return `<div class="ci"><div><strong>${esc(name)}</strong><br><small>${money(p.precio)} ${p.unidad==="kg"?"/ kg":"/ "+p.unidad}${p.pieza||p.pesos?` · aprox. ${kgTxt(kgOf(p,ix,q))}`:""}</small></div>${qtyCtl(p,q,k,name)}<div><small>${money(lineTotal(p,ix,q))}${p.pieza?" aprox.":""}</small></div></div>`;
   }).join("") : `<p class="note" style="font-size:16px">Tu carrito está vacío. Agrega productos desde la lista.</p>`;
   const t = totals();
   $("#tot").innerHTML = n ? `<div><span>Productos</span><span>${money(t.sub)}</span></div><div><span>Envío</span><span>${t.envio===null?"Se confirma por WhatsApp":t.envio===0?"Gratis":money(t.envio)}</span></div><div class="big"><span>Total aprox.</span><span>${money(t.total)}</span></div>` : "";
@@ -567,7 +568,8 @@ function pago(){ const r = document.querySelector('input[name=pago]:checked'); r
 
 function mensaje(){
   const t = totals(), m = pago();
-  const lines = Object.entries(cart).map(([k,q])=>{ const {p,ix}=parse(k); return `• ${qtyTxt(p,q)} de ${label(p,ix)}${p.pieza?`, aprox. ${kgTxt(kgOf(p,ix,q))}`:""}: ${money(lineTotal(p,ix,q))}${p.pieza?" aprox.":""}`; });
+  const lines = Object.entries(cart).map(([k,q])=>{ const {p,ix}=parse(k); if(p.pesos) return `• $${q} de ${label(p,ix)}`;
+    return `• ${qtyTxt(p,q)} de ${label(p,ix)}${p.pieza?`, aprox. ${kgTxt(kgOf(p,ix,q))}`:""}: ${money(lineTotal(p,ix,q))}${p.pieza?" aprox.":""}`; });
   const v = k => $("#"+k).value.trim();
   let txt = `*Nuevo pedido – Frutería California*\n\n${lines.join("\n")}\n\nProductos: ${money(t.sub)}\nEnvío: ${t.envio===null?"por confirmar":t.envio===0?"gratis":money(t.envio)}\n*Total aprox.: ${money(t.total)}*\n\n*Cliente:* ${v("nombre")}`;
   if(v("tel")) txt += `\n*Teléfono:* ${v("tel")}`;
