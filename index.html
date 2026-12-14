@@ -306,16 +306,16 @@ const NEGOCIO = {
 // Unidad: "kg" se vende por kilo (pasos de medio kilo), "pza" por pieza
 // Forma del dibujo: redondo, largo, hoja, chile, racimo
 // foto: (opcional) archivo de la foto del producto, ej. "fotos/limon.webp". Si hay foto, se usa en lugar del dibujo.
-const CATEGORIAS = ["Frutas", "Manzanas y peras", "Verduras"];
+const CATEGORIAS = ["Frutas", "Verduras"];
 // Opciones de compra: el cliente escoge una de cada grupo y sale en el pedido.
 // Si una opción trae precio, ese precio reemplaza al del producto.
 const MADUREZ = {titulo:"Madurez", valores:["Normal","Verde","Maduro"]};
 
 const PRODUCTOS = [
   {id:"jicama", nombre:"Jícama",                  cat:"Verduras", precio:25, unidad:"kg", color:"#c9a26b", forma:"redondo"},
-  {id:"papaya", nombre:"Papaya",                  cat:"Frutas", precio:28, unidad:"kg", color:"#ff8a3d", forma:"largo", foto:"fotos/papaya.webp", opciones:[{titulo:"Tamaño", valores:["Completa","Media"]}, MADUREZ]},
-  {id:"sandia", nombre:"Sandía",                  cat:"Frutas", precio:90, unidad:"pza", color:"#2e7d32", forma:"redondo", foto:"fotos/sandia.webp", opciones:[{titulo:"Tamaño", valores:[{n:"Completa",precio:90},{n:"Media",precio:50},{n:"Un cuarto",precio:28}]}]},
-  {id:"melon",  nombre:"Melón",                   cat:"Frutas", precio:45, unidad:"pza", color:"#e8c27a", forma:"redondo", opciones:[{titulo:"Tamaño", valores:[{n:"Completo",precio:45},{n:"Medio",precio:25}]}, MADUREZ]},
+  {id:"papaya", nombre:"Papaya",                  cat:"Frutas", precio:28, unidad:"kg", color:"#ff8a3d", forma:"largo", foto:"fotos/papaya.webp", opciones:[{titulo:"Tamaño", valores:["Completa","1/2"]}, MADUREZ]},
+  {id:"sandia", nombre:"Sandía",                  cat:"Frutas", precio:90, unidad:"pza", color:"#2e7d32", forma:"redondo", foto:"fotos/sandia.webp", opciones:[{titulo:"Tamaño", valores:[{n:"Completa",precio:90},{n:"1/2",precio:50},{n:"1/4",precio:28}]}]},
+  {id:"melon",  nombre:"Melón",                   cat:"Frutas", precio:45, unidad:"pza", color:"#e8c27a", forma:"redondo", opciones:[{titulo:"Tamaño", valores:[{n:"Completo",precio:45},{n:"1/2",precio:25}]}, MADUREZ]},
   {id:"platano", nombre:"Plátano",                 cat:"Frutas", precio:22, unidad:"kg", color:"#ffd23f", forma:"largo", foto:"fotos/platano.webp", opciones:[MADUREZ]},
   {id:"toronja", nombre:"Toronja",                 cat:"Frutas", precio:30, unidad:"kg", color:"#f7a35c", forma:"redondo"},
   {id:"pina",   nombre:"Piña miel",               cat:"Frutas", precio:40, unidad:"pza", color:"#e6a623", forma:"redondo", foto:"fotos/pina.webp"},
@@ -326,7 +326,7 @@ const PRODUCTOS = [
   {id:"macho",  nombre:"Plátano macho",           cat:"Frutas", precio:28, unidad:"kg", color:"#e0c341", forma:"largo", opciones:[MADUREZ]},
   {id:"pepino", nombre:"Pepino",                  cat:"Verduras", precio:20, unidad:"kg", color:"#2f6b2f", forma:"largo"},
   {id:"sandiap", nombre:"Sandía personal",         cat:"Frutas", precio:45, unidad:"pza", color:"#3a8a3a", forma:"redondo"},
-  {id:"repollo", nombre:"Repollo o col",           cat:"Verduras", precio:25, unidad:"pza", color:"#b5d98a", forma:"redondo", opciones:[{titulo:"Tamaño", valores:[{n:"Completo",precio:25},{n:"Medio",precio:14}]}]},
+  {id:"repollo", nombre:"Repollo o col",           cat:"Verduras", precio:25, unidad:"pza", color:"#b5d98a", forma:"redondo", opciones:[{titulo:"Tamaño", valores:[{n:"Completo",precio:25},{n:"1/2",precio:14}]}]},
   {id:"aguacate", nombre:"Aguacate",                cat:"Verduras", precio:70, unidad:"kg", color:"#3b5d23", forma:"redondo", foto:"fotos/aguacate.webp", opciones:[MADUREZ]},
   {id:"limonc", nombre:"Limón con semilla",       cat:"Frutas", precio:30, unidad:"kg", color:"#5d9e2f", forma:"redondo"},
   {id:"limons", nombre:"Limón sin semilla",       cat:"Frutas", precio:35, unidad:"kg", color:"#7cbf3a", forma:"redondo"},
@@ -334,12 +334,12 @@ const PRODUCTOS = [
   {id:"uva",    nombre:"Uva sin semilla",         cat:"Frutas", precio:75, unidad:"kg", color:"#8bc34a", forma:"racimo"},
   {id:"fresa",  nombre:"Caja de fresa",           cat:"Frutas", precio:60, unidad:"pza", color:"#e3263a", forma:"redondo", foto:"fotos/fresa.webp"},
   {id:"mandarina", nombre:"Mandarina nacional",      cat:"Frutas", precio:28, unidad:"kg", color:"#f28a1d", forma:"redondo"},
-  {id:"mzblanca", nombre:"Manzana blanca mexicana", cat:"Manzanas y peras", precio:40, unidad:"kg", color:"#e8d86a", forma:"redondo"},
-  {id:"mzroja", nombre:"Manzana roja mexicana",   cat:"Manzanas y peras", precio:40, unidad:"kg", color:"#d9301e", forma:"redondo"},
-  {id:"mzred",  nombre:"Manzana red americana",   cat:"Manzanas y peras", precio:55, unidad:"kg", color:"#a3161e", forma:"redondo"},
-  {id:"mzgala", nombre:"Manzana gala",            cat:"Manzanas y peras", precio:50, unidad:"kg", color:"#e0523a", forma:"redondo"},
-  {id:"pera",   nombre:"Pera",                    cat:"Manzanas y peras", precio:45, unidad:"kg", color:"#c7cf4a", forma:"redondo", opciones:[MADUREZ]},
-  {id:"mzgranny", nombre:"Manzana granny smith",    cat:"Manzanas y peras", precio:55, unidad:"kg", color:"#8cc63f", forma:"redondo"},
+  {id:"mzblanca", nombre:"Manzana blanca mexicana", cat:"Frutas", precio:40, unidad:"kg", color:"#e8d86a", forma:"redondo"},
+  {id:"mzroja", nombre:"Manzana roja mexicana",   cat:"Frutas", precio:40, unidad:"kg", color:"#d9301e", forma:"redondo"},
+  {id:"mzred",  nombre:"Manzana red americana",   cat:"Frutas", precio:55, unidad:"kg", color:"#a3161e", forma:"redondo"},
+  {id:"mzgala", nombre:"Manzana gala",            cat:"Frutas", precio:50, unidad:"kg", color:"#e0523a", forma:"redondo"},
+  {id:"pera",   nombre:"Pera",                    cat:"Frutas", precio:45, unidad:"kg", color:"#c7cf4a", forma:"redondo", opciones:[MADUREZ]},
+  {id:"mzgranny", nombre:"Manzana granny smith",    cat:"Frutas", precio:55, unidad:"kg", color:"#8cc63f", forma:"redondo"},
   {id:"coliflor", nombre:"Coliflor",                cat:"Verduras", precio:35, unidad:"pza", color:"#efe6d2", forma:"racimo"},
   {id:"brocoli", nombre:"Brócoli",                 cat:"Verduras", precio:35, unidad:"pza", color:"#2f7d32", forma:"racimo"}
 ];
