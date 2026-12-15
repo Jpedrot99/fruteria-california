@@ -488,7 +488,7 @@ const SUCURSALES = [
 // envio = costo del envío; minimo = pedido mínimo para esa zona.
 // Para mover una colonia de zona, córtala de una lista y pégala en otra.
 const ZONAS = [
-  {nombre:"Zona 1", distancia:"hasta 1.5 km", envio:20, minimo:150, colonias:[
+  {nombre:"Zona 1", distancia:"hasta 1.5 km", envio:30, minimo:150, colonias:[
       "Pilar Blanco",
       "Pilar Blanco INFONAVIT",
       "INFONAVIT Potreros del Oeste",
@@ -568,7 +568,7 @@ const ZONAS = [
       "Central de Abastos",
       "Rústicos Calpulli"
   ]},
-  {nombre:"Zona 3", distancia:"de 3 a 4.5 km", envio:50, minimo:300, colonias:[
+  {nombre:"Zona 3", distancia:"de 3 a 4.5 km", envio:40, minimo:300, colonias:[
       "Circunvalación Poniente",
       "Los Laureles",
       "Vivienda Popular",
@@ -632,8 +632,8 @@ const ZONAS = [
       "San Sebastián"
   ]}
 ];
-// Si la colonia no está en la lista: el envío se confirma por WhatsApp.
-const OTRA_COLONIA = {colonia:"Otra colonia", envio:null, minimo:150};
+// Si la colonia no está en la lista (fuera de zona): envío fijo, y se confirma por WhatsApp que sí llegamos.
+const OTRA_COLONIA = {colonia:"Otra colonia", nombre:"Fuera de zona", distancia:"más de 4.5 km", envio:50, minimo:150, otra:true};
 
 // Pagos. Hoy todo se paga al recibir.
 // Para cobrar con tarjeta en línea después (Mercado Pago o Stripe),
@@ -765,7 +765,7 @@ function autocompletar(inp, ul, alEscoger){
     if(!norm(inp.value)){ ul.innerHTML = ""; cerrar(); return; }
     ul.innerHTML = items.length
       ? items.map((x,i)=>`<li role="option" id="${ul.id}-${i}" data-i="${i}" aria-selected="${i===act}">${esc(x.c)}<small>${esc(x.z.nombre)} · ${money(x.z.envio)}</small></li>`).join("")
-      : `<li class="none">No la encontramos. Puede ser que no lleguemos ahí; pídelo y te confirmamos por WhatsApp.</li>`;
+      : `<li class="none">No la encontramos. Fuera de nuestras zonas el envío es de ${money(OTRA_COLONIA.envio)}; te confirmamos por WhatsApp que sí llegamos.</li>`;
     ul.hidden = false; inp.setAttribute("aria-expanded","true");
     if(act>=0) inp.setAttribute("aria-activedescendant", `${ul.id}-${act}`); else inp.removeAttribute("aria-activedescendant");
   };
@@ -828,7 +828,7 @@ function renderInfo(){
   $("#dot").classList.toggle("off",!open);
   $("#openTxt").textContent = open ? `Abierto ahora, hasta las ${h.cierra}` : "Cerrado ahora. Puedes dejar tu pedido listo";
   $("#branches").innerHTML = SUCURSALES.map(s=>`<div class="b"><h3>${esc(s.nombre)}</h3><p>${esc(s.direccion)}</p>${s.telefono?`<p>Tel. ${esc(s.telefono)}</p>`:""}${s.nota?`<p class="note">${esc(s.nota)}</p>`:""}<a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.mapa||s.direccion)}" target="_blank" rel="noopener">Cómo llegar</a></div>`).join("");
-  $("#zones").innerHTML = ZONAS.map(z=>`<div class="zc"><span class="zn">${esc(z.nombre)} <small>${esc(z.distancia)}</small></span><span class="zp">Envío ${money(z.envio)}<small>Mínimo ${money(z.minimo)}</small></span></div>`).join("");
+  $("#zones").innerHTML = [...ZONAS, OTRA_COLONIA].map(z=>`<div class="zc"><span class="zn">${esc(z.nombre)} <small>${esc(z.distancia)}</small></span><span class="zp">Envío ${money(z.envio)}<small>Mínimo ${money(z.minimo)}</small></span></div>`).join("");
   $("#waTxt").textContent = NEGOCIO.whatsappTexto;
   $("#waLink").href = `https://wa.me/${NEGOCIO.whatsapp}`;
   $("#pay").innerHTML = PAGOS.map((m,i)=>`<label><input type="radio" name="pago" value="${esc(m.id)}" ${i===0?"checked":""}>${esc(m.nombre)}</label>`).join("");
@@ -854,7 +854,7 @@ function mensaje(){
   let txt = `*Nuevo pedido – Frutería California*\n\n${lines.join("\n")}\n\nProductos: ${money(t.sub)}\n${recoger()?"Entrega: recoge en la frutería":`Envío: ${t.envio===null?"por confirmar":t.envio===0?"gratis":money(t.envio)}`}\n*Total aprox.: ${money(t.total)}*\n\n*Cliente:* ${v("nombre")}`;
   if(v("tel")) txt += `\n*Teléfono:* ${v("tel")}`;
   if(recoger()) txt += `\n*Entrega:* Pasa a recoger a ${SUCURSALES[0].direccion}\n*Hora aprox.:* ${v("hora")}`;
-  else txt += `\n*Dirección:* ${v("dir")}\n*Colonia:* ${(zona()||{}).colonia||v("colonia")} (${zona()&&zona().envio!==null?zona().nombre:"fuera de la lista, confirmar envío"})`;
+  else txt += `\n*Dirección:* ${v("dir")}\n*Colonia:* ${(zona()||{}).colonia||v("colonia")} (${zona()&&!zona().otra?zona().nombre:"fuera de zona, confirmar que sí llegamos"})`;
   if(v("notas")) txt += `\n*Notas:* ${v("notas")}`;
   txt += `\n*Pago:* ${m?m.nombre:""}`;
   if(m && m.id==="efectivo" && v("cambio") && !recoger()) txt += ` (paga con ${v("cambio")}, llevar cambio)`;
@@ -894,8 +894,8 @@ function refreshSend(){
   a.href = p ? "#" : `https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(mensaje())}`;
   const rc = recoger();
   const zc = zona(); const cz = $("#colZona");
-  cz.textContent = !zc ? "" : zc.envio===null ? "No está en nuestra lista: te confirmamos el envío por WhatsApp." : `${zc.nombre} · envío ${money(zc.envio)}`;
-  cz.classList.toggle("otra", !!zc && zc.envio===null);
+  cz.textContent = !zc ? "" : zc.otra ? `Fuera de zona · envío ${money(zc.envio)}. Te confirmamos por WhatsApp que sí llegamos.` : `${zc.nombre} · envío ${money(zc.envio)}`;
+  cz.classList.toggle("otra", !!zc && !!zc.otra);
   $("#cambioBox").style.display = (pago()||{}).id==="efectivo" && !rc ? "" : "none";
   $("#form").classList.toggle("recoge", rc);
   $("#datosLeg").textContent = rc ? "Tus datos" : "¿A dónde te lo llevamos?";
