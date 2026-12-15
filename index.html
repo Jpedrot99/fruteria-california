@@ -954,12 +954,13 @@ function ponUnidad(p, por){
   p.unidad = u;
   if(u!=="kg"){ p.pieza = 0; p.alt = 0; p.pesos = 0; p.paso = 0; }
 }
-// columnas "También por pieza" (Sí/No) y "Kg por pieza (aprox)": botón Kilos / Piezas en productos por kilo
+// columnas "También por pieza" (Sí / No / Solo pieza) y "Kg por pieza (aprox)": botón Kilos / Piezas en productos por kilo
 function ponPieza(p, si, kg){
   if(p.unidad!=="kg") return;
   if(p.pieza0===undefined){ p.pieza0 = p.pieza||0; p.alt0 = p.alt||0; p.paso0 = p.paso||0; }
   const w = parseFloat(String(kg||"").replace(",","."))||0;
-  if(/^\s*s/i.test(si||"")){ const a = w || p.alt0 || p.pieza0; if(a>0){ p.alt = a; p.pieza = 0; p.paso = 0; p.pasoP = p.paso0||1; if(p.pieza0 && modo[p.id]===undefined) modo[p.id] = "p"; } }
+  if(/^\s*solo/i.test(si||"")){ const a = w || p.pieza0 || p.alt0; if(a>0){ p.pieza = a; p.alt = 0; p.paso = p.paso0; } }
+  else if(/^\s*s/i.test(si||"")){ const a = w || p.alt0 || p.pieza0; if(a>0){ p.alt = a; p.pieza = 0; p.paso = 0; p.pasoP = p.paso0||1; if(p.pieza0 && modo[p.id]===undefined) modo[p.id] = "p"; } }
   else if(/^\s*n/i.test(si||"")){ p.alt = 0; p.pieza = 0; p.paso = 0; }
 }
 function aplicarPrecios(d){ for(const id in d){ const p = byId[id], c = CLAVES[id]; if(p){ if(d[id].precio>0) p.precio = d[id].precio; p.oculto = !!d[id].oculto; if(d[id].por) ponUnidad(p, d[id].por); if(d[id].si!==undefined) ponPieza(p, d[id].si, d[id].kg); } else if(c){ if(d[id].precio>0) c.v.precio = d[id].precio; c.v.agotado = !!d[id].oculto; } } revisarTamanos(); }
