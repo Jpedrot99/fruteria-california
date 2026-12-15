@@ -97,6 +97,7 @@ nav a:hover{background:light-dark(#e8f687,#34472b)}
 .pz{margin:0;font-size:13px;line-height:1.35;color:var(--soft)}
 .opt{font-size:13px;color:var(--soft);gap:2px}
 .ctl{display:contents}
+.p .pic img.full{left:0;top:0;width:100%;height:100%;object-fit:cover;filter:none}
 .p.agotado .pic>img,.p.agotado .pic>svg{filter:grayscale(1);opacity:.55}
 .p.agotado h3,.p.agotado .price{opacity:.55}
 .badge{position:absolute;top:8px;left:8px;background:#eb2b0e;color:#fff;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px}
@@ -357,10 +358,12 @@ const NEGOCIO = {
 // Unidad: "kg" se vende por kilo (pasos de medio kilo), "pza" por pieza
 // Forma del dibujo: redondo, largo, hoja, chile, racimo
 // foto: (opcional) archivo de la foto del producto, ej. "fotos/limon.webp". Si hay foto, se usa en lugar del dibujo.
-const CATEGORIAS = ["Frutas", "Verduras", "Chiles", "Hierbas"];
+const CATEGORIAS = ["Frutas", "Verduras", "Chiles", "Hierbas", "Dulces Enchilados"];
 // Opciones de compra: el cliente escoge una de cada grupo y sale en el pedido.
 const MADUREZ = {titulo:"Madurez", valores:["Normal","Verde","Maduro"]};
 const NOPAL   = {titulo:"Presentación", valores:["Entero","Picado"]};
+// Tamaños de bolsa con su precio: BOLSA("id", [gramos, precio], [gramos, precio, 1 = agotado]…)
+const BOLSA = (id,...t) => ({titulo:"Tamaño", valores:t.map(([g,pr,ag])=>({n:`${g} g`, precio:pr, clave:`${id}-${g}`, agotado:!!ag}))});
 const COLOR   = {titulo:"Color", valores:["Verde","Rojo","Amarillo","Naranja"]};
 
 // precio: siempre por kilo (unidad:"kg"), salvo lo que se vende por caja.
@@ -446,7 +449,20 @@ const PRODUCTOS = [
   {id:"mejorana", nombre:"Mejorana",                       cat:"Hierbas", precio:15, unidad:"manojo", color:"#7a9a5a", forma:"racimo"},
   {id:"perejil", nombre:"Perejil",                        cat:"Hierbas", precio:16.9, unidad:"manojo", color:"#3d8b40", forma:"racimo", foto:"fotos/perejil.webp"},
   {id:"frambuesa", nombre:"Frambuesa",         cat:"Frutas", precio:50, unidad:"caja", color:"#c2185b", forma:"racimo", foto:"fotos/frambuesa.webp"},
-  {id:"zarzamora", nombre:"Zarzamora",        cat:"Frutas", precio:50, unidad:"caja", color:"#3b1f4a", forma:"racimo", foto:"fotos/zarzamora.webp"}
+  {id:"zarzamora", nombre:"Zarzamora",        cat:"Frutas", precio:50, unidad:"caja", color:"#3b1f4a", forma:"racimo", foto:"fotos/zarzamora.webp"},
+  // Dulces enchilados (de wearechileco.com). Cada tamaño tiene su precio y su clave en la hoja.
+  {id:"skittles", nombre:"Skittles", cat:"Dulces Enchilados", precio:80, unidad:"bolsa", color:"#e63587", forma:"redondo", foto:"fotos/d-skittles.webp", fotoCompleta:true, opciones:[BOLSA("skittles",[80,80],[200,150],[500,370,1])]},
+  {id:"skwinklotes", nombre:"Skwinklotes", cat:"Dulces Enchilados", precio:80, unidad:"bolsa", color:"#e63587", forma:"redondo", foto:"fotos/d-skwinklotes.webp", fotoCompleta:true, opciones:[BOLSA("skwinklotes",[80,80],[200,150],[500,370,1])]},
+  {id:"sourpatch", nombre:"Sour Patch", cat:"Dulces Enchilados", precio:80, unidad:"bolsa", color:"#e63587", forma:"redondo", foto:"fotos/d-sourpatch.webp", fotoCompleta:true, opciones:[BOLSA("sourpatch",[80,80],[200,150],[500,370,1])]},
+  {id:"lifesavers", nombre:"Life Savers", cat:"Dulces Enchilados", precio:80, unidad:"bolsa", color:"#e63587", forma:"redondo", foto:"fotos/d-lifesavers.webp", fotoCompleta:true, opciones:[BOLSA("lifesavers",[80,80,1],[200,150,1],[500,370,1])]},
+  {id:"rainbow", nombre:"Rainbow Belts", cat:"Dulces Enchilados", precio:80, unidad:"bolsa", color:"#e63587", forma:"redondo", foto:"fotos/d-rainbow.webp", fotoCompleta:true, opciones:[BOLSA("rainbow",[80,80],[200,150],[500,370,1])]},
+  {id:"watermelon", nombre:"Watermelon Belts", cat:"Dulces Enchilados", precio:80, unidad:"bolsa", color:"#e63587", forma:"redondo", foto:"fotos/d-watermelon.webp", fotoCompleta:true, opciones:[BOLSA("watermelon",[80,80],[200,150],[500,370,1])]},
+  {id:"cherry", nombre:"Cherry Bombs", cat:"Dulces Enchilados", precio:80, unidad:"bolsa", color:"#e63587", forma:"redondo", foto:"fotos/d-cherry.webp", fotoCompleta:true, opciones:[BOLSA("cherry",[80,80],[200,150],[500,370,1])]},
+  {id:"panditas", nombre:"Panditas Ahogadas", cat:"Dulces Enchilados", precio:80, unidad:"bolsa", color:"#e63587", forma:"redondo", foto:"fotos/d-panditas.webp", fotoCompleta:true, opciones:[BOLSA("panditas",[80,80],[200,150],[500,370,1])]},
+  {id:"mix", nombre:"Mix Enchilado", cat:"Dulces Enchilados", precio:150, unidad:"bolsa", color:"#e63587", forma:"redondo", foto:"fotos/d-mix.webp", fotoCompleta:true, opciones:[BOLSA("mix",[200,150],[500,370,1])]},
+  {id:"strawberry", nombre:"Strawberry Belts", cat:"Dulces Enchilados", precio:80, unidad:"bolsa", color:"#e63587", forma:"redondo", foto:"fotos/d-strawberry.webp", fotoCompleta:true, opciones:[BOLSA("strawberry",[80,80,1],[200,150,1])]},
+  {id:"tiritas", nombre:"Tiritas de Manzana", cat:"Dulces Enchilados", precio:80, unidad:"bolsa", color:"#e63587", forma:"redondo", foto:"fotos/d-tiritas.webp", fotoCompleta:true, opciones:[BOLSA("tiritas",[80,80],[200,150])]},
+  {id:"gushers", nombre:"Gushers", cat:"Dulces Enchilados", precio:95, unidad:"bolsa", color:"#e63587", forma:"redondo", foto:"fotos/d-gushers.webp", fotoCompleta:true, opciones:[BOLSA("gushers",[80,95,1],[200,190,1])]},
 ];
 
 // dia: 0 = domingo, 1 = lunes … 6 = sábado. Usa null si cierra.
@@ -641,6 +657,13 @@ const POR = {kg:"el kilo", pza:"la pieza", caja:"la caja", bolsa:"la bolsa", man
 const kgTxt = x => x<1 ? `${Math.round(x*20)*50} g` : `${Math.round(x*10)/10} kg`;
 
 const opts = p => (p.opciones||[]).map(g=>({titulo:g.titulo, valores:g.valores.map(v=>typeof v==="string"?{n:v}:v)}));
+// precio por tamaño (dulces): el de la opción escogida, si tiene
+const optPrecio = (p,ix) => { let r = null; opts(p).forEach((g,i)=>{ const v = g.valores[ix[i]||0]; if(v && v.precio>0) r = v.precio; }); return r; };
+const precioDe = (p,ix) => optPrecio(p,ix) ?? p.precio;
+const CLAVES = {}; PRODUCTOS.forEach(p=>(p.opciones||[]).forEach(g=>g.valores.forEach(v=>{ if(v && v.clave) CLAVES[v.clave] = {p,v}; })));
+// un producto con tamaños se agota si todos sus tamaños están agotados
+function revisarTamanos(){ PRODUCTOS.forEach(p=>{ const g = (p.opciones||[]).find(g=>g.valores.some(v=>v && v.clave)); if(g){ p.oculto = g.valores.every(v=>v.agotado); const ok = g.valores.filter(v=>!v.agotado).map(v=>v.precio); if(ok.length) p.precio = Math.min(...ok); } }); }
+revisarTamanos();
 const keyOf = (id,ix,m) => (m==="p" ? id+"~p" : id) + (ix.length ? "|"+ix.join(",") : "");
 const eff = (p,m) => m==="p" && p.alt ? {...p, pieza:p.alt, pesos:0, paso:1} : p;
 const modo = {};
@@ -649,15 +672,16 @@ function parse(k){
   const m = m0==="p" && base.alt ? "p" : ""; const p = eff(base,m);
   const parts = s ? s.split(",").map(Number) : [];
   const ix = opts(p).map((g,i)=>{ const v = parts[i]; return Number.isInteger(v)&&v>=0&&v<g.valores.length ? v : 0; });
+  if(opts(p).some((g,i)=>g.valores[ix[i]].agotado)) return null;
   return {p, ix, base, m};
 }
 function factorOf(p,ix){ let f = 1; opts(p).forEach((g,i)=>{ const v = g.valores[ix[i]||0]; if(v && v.factor) f *= v.factor; }); return f; }
 // kilos aproximados de una línea (solo productos por kilo pedidos por pieza)
 const kgOf = (p,ix,q) => p.pesos ? q/p.precio : p.pieza ? q*p.pieza*factorOf(p,ix) : q;
-const lineTotal = (p,ix,q) => p.pesos ? q : p.unidad==="kg" ? kgOf(p,ix,q)*p.precio : p.precio*q;
+const lineTotal = (p,ix,q) => optPrecio(p,ix)!=null ? optPrecio(p,ix)*q : p.pesos ? q : p.unidad==="kg" ? kgOf(p,ix,q)*p.precio : p.precio*q;
 function label(p,ix){ const g = opts(p); return g.length ? `${p.nombre} (${g.map((gr,i)=>gr.valores[ix[i]].n).join(", ")})` : p.nombre; }
 const sel = {};
-const selOf = p => sel[p.id] || opts(p).map(()=>0);
+const selOf = p => sel[p.id] || opts(p).map(g=>Math.max(0, g.valores.findIndex(v=>!v.agotado)));
 
 let cart = {}; let cat = "Todo"; let query = "";
 try{
@@ -668,7 +692,7 @@ const save = () => { try{ localStorage.setItem("fc-cart",JSON.stringify(cart)); 
 
 /* dibujos simples de cada producto */
 function pic(p){
-  if(p.foto) return `<img src="${esc(p.foto)}" alt="" loading="lazy">`;
+  if(p.foto) return `<img src="${esc(p.foto)}" alt="" loading="lazy"${p.fotoCompleta?' class="full"':""}>`;
   const c = esc(p.color);
   const leaf = '<path d="M50 22c6-12 20-14 28-8-6 10-18 13-28 8z" fill="#5fae4b"/>';
   const shapes = {
@@ -685,7 +709,7 @@ function qtyCtl(p,q,k,name){
   return `<div class="qty"><button type="button" data-d="-1" data-k="${esc(k)}" aria-label="Quitar ${esc(name)}">−</button><span>${qtyTxt(p,q)}</span><button type="button" data-d="1" data-k="${esc(k)}" aria-label="Agregar más ${esc(name)}">+</button></div>`;
 }
 function optCtl(p,ix){
-  return opts(p).map((g,gi)=>`<label class="opt">${esc(g.titulo)}<select id="o-${esc(p.id)}-${gi}" data-id="${esc(p.id)}" data-g="${gi}">${g.valores.map((v,vi)=>`<option value="${vi}"${vi===ix[gi]?" selected":""}>${esc(v.n)}</option>`).join("")}</select></label>`).join("");
+  return opts(p).map((g,gi)=>`<label class="opt">${esc(g.titulo)}<select id="o-${esc(p.id)}-${gi}" data-id="${esc(p.id)}" data-g="${gi}">${g.valores.map((v,vi)=>`<option value="${vi}"${vi===ix[gi]?" selected":""}${v.agotado?" disabled":""}>${esc(v.n)}${v.agotado?" (agotado)":""}</option>`).join("")}</select></label>`).join("");
 }
 
 function renderChips(){
@@ -698,11 +722,12 @@ function cardCtl(p){
   const tg = p.alt ? `<div class="modo" role="group" aria-label="Cómo pedir ${esc(p.nombre)}"><button type="button" data-m="" data-id="${esc(p.id)}" aria-pressed="${m!=="p"}">${p.pesos?"Pesos":"Kilos"}</button><button type="button" data-m="p" data-id="${esc(p.id)}" aria-pressed="${m==="p"}">Piezas</button></div>` : "";
   return `${tg}${e.pieza?`<p class="pz">${p.alt?"Por pieza: se cobra según su peso.":"Se pide por pieza y se cobra según su peso."}</p>`:""}${e.pesos?`<p class="pz">Se pide por pesos: de $${e.pesos} en $${e.pesos}.</p>`:""}${optCtl(p,ix)}${n?qtyCtl(e,n,k,label(p,ix)):`<button type="button" class="add" data-d="1" data-k="${esc(k)}">Agregar</button>`}`;
 }
-const priceHTML = p => preciosListos ? `${money(p.precio)} <small>${POR[p.unidad]||""}</small>` : `<span class="cargando" aria-label="Cargando precio"></span>`;
+const priceHTML = p => preciosListos ? `${money(precioDe(p,selOf(p)))} <small>${POR[p.unidad]||""}</small>` : `<span class="cargando" aria-label="Cargando precio"></span>`;
 // actualiza solo los botones de una tarjeta (sin redibujar fotos)
 function updateCard(id){
   const el = document.querySelector(`.ctl[data-card="${id}"]`); const p = byId[id];
   if(el && p) el.innerHTML = cardCtl(p);
+  const pr = document.querySelector(`[data-pr="${id}"]`); if(pr && p) pr.innerHTML = priceHTML(p);
 }
 function renderGrid(){
   const q = query.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
@@ -765,7 +790,7 @@ function renderCart(){
   $("#floatCart").classList.toggle("has", n>0);
   $("#items").innerHTML = n ? ids.map(k=>{
     const {p,ix} = parse(k), q = cart[k], name = label(p,ix);
-    return `<div class="ci"><div><strong>${esc(name)}</strong><br><small>${money(p.precio)} ${p.unidad==="kg"?"/ kg":"/ "+p.unidad}${p.pieza||p.pesos?` · aprox. ${kgTxt(kgOf(p,ix,q))}`:""}</small></div>${qtyCtl(p,q,k,name)}<div class="ct"><small>${money(lineTotal(p,ix,q))}${p.pieza?" aprox.":""}</small><button type="button" class="del" data-del="${esc(k)}" aria-label="Quitar ${esc(name)} del pedido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Quitar</button></div></div>`;
+    return `<div class="ci"><div><strong>${esc(name)}</strong><br><small>${money(precioDe(p,ix))} ${p.unidad==="kg"?"/ kg":"/ "+p.unidad}${p.pieza||p.pesos?` · aprox. ${kgTxt(kgOf(p,ix,q))}`:""}</small></div>${qtyCtl(p,q,k,name)}<div class="ct"><small>${money(lineTotal(p,ix,q))}${p.pieza?" aprox.":""}</small><button type="button" class="del" data-del="${esc(k)}" aria-label="Quitar ${esc(name)} del pedido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Quitar</button></div></div>`;
   }).join("") : `<p class="note" style="font-size:16px">Tu carrito está vacío. Agrega productos desde la lista.</p>`;
   const t = totals();
   $("#tot").innerHTML = n ? `<div><span>Productos</span><span>${money(t.sub)}</span></div><div><span>${recoger()?"Entrega":"Envío"}</span><span>${recoger()?"Recoges en la frutería":t.envio===null?"Se confirma por WhatsApp":t.envio===0?"Gratis":money(t.envio)}</span></div><div class="big"><span>Total aprox.</span><span>${money(t.total)}</span></div>` : "";
@@ -910,7 +935,7 @@ $("#send").addEventListener("click", e=>{
 
 /* precios guardados de la última visita, para que salgan al instante */
 let preciosListos = !HOJA_PRECIOS;
-function aplicarPrecios(d){ for(const id in d){ const p = byId[id]; if(p){ if(d[id].precio>0) p.precio = d[id].precio; p.oculto = !!d[id].oculto; } } }
+function aplicarPrecios(d){ for(const id in d){ const p = byId[id], c = CLAVES[id]; if(p){ if(d[id].precio>0) p.precio = d[id].precio; p.oculto = !!d[id].oculto; } else if(c){ if(d[id].precio>0) c.v.precio = d[id].precio; c.v.agotado = !!d[id].oculto; } } revisarTamanos(); }
 try{ const c = JSON.parse(localStorage.getItem("fc-precios")||"null"); if(c && HOJA_PRECIOS){ aplicarPrecios(c); preciosListos = true; } }catch(e){}
 function preciosLlegaron(){ if(!preciosListos){ preciosListos = true; renderGrid(); } }
 if(!preciosListos) setTimeout(preciosLlegaron, 4000);
@@ -934,12 +959,17 @@ if(HOJA_PRECIOS){
     if(iC<0 || iP<0) return;
     const antes = PRODUCTOS.map(p=>p.oculto?1:0).join(""), d = {};
     rows.forEach(r=>{
-      const p = byId[(r[iC]||"").trim()]; if(!p) return;
+      const key = (r[iC]||"").trim(), c = CLAVES[key];
+      if(c){ let v = String(r[iP]||"").replace(/[^0-9.,]/g,""); if(!v.includes(".")) v = v.replace(",","."); else v = v.replace(/,/g,"");
+        const n = parseFloat(v); if(n>0) c.v.precio = n; if(iD>=0) c.v.agotado = /^\s*no/i.test(r[iD]||"");
+        d[key] = {precio:c.v.precio, oculto:!!c.v.agotado}; return; }
+      const p = byId[key]; if(!p) return;
       let v = String(r[iP]||"").replace(/[^0-9.,]/g,""); if(!v.includes(".")) v = v.replace(",","."); else v = v.replace(/,/g,"");
       const n = parseFloat(v); if(n>0) p.precio = n;
       if(iD>=0) p.oculto = /^\s*no/i.test(r[iD]||"");
       d[p.id] = {precio:p.precio, oculto:!!p.oculto};
     });
+    revisarTamanos();
     try{ localStorage.setItem("fc-precios", JSON.stringify(d)); }catch(e){}
     for(const k in cart){ if(!parse(k)) delete cart[k]; }
     if(!preciosListos || antes !== PRODUCTOS.map(p=>p.oculto?1:0).join("")){ preciosListos = true; renderGrid(); }
