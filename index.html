@@ -206,6 +206,7 @@ textarea{min-height:70px;resize:vertical}
 .toast.on{transform:translate(-50%,0)}
 .floatcart{position:fixed;right:16px;bottom:16px;z-index:30;display:none;box-shadow:0 6px 20px #0004}
 @media(max-width:760px){.floatcart.has{display:flex}}
+.marca{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:12px 16px;margin:0 0 16px;color:inherit;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.06)}.marca[hidden]{display:none}.marca img{width:110px;height:auto;flex:none}.marca span{font-size:15px;line-height:1.35}
 </style>
 </head>
 <body>
@@ -254,6 +255,7 @@ textarea{min-height:70px;resize:vertical}
       <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
       <input id="q" type="search" placeholder="Buscar: papaya, chile, cilantro…" aria-label="Buscar producto">
     </div>
+    <a class="marca" id="marca" href="https://wearechileco.com/" target="_blank" rel="noopener" hidden><img src="chileco.webp" alt="Chile Co" width="120" height="70"><span>Dulces enchilados de <b>Chile Co</b>. Conoce más en wearechileco.com</span></a>
     <div class="grid" id="grid"></div>
   </div>
 </section>
@@ -730,6 +732,7 @@ function updateCard(id){
   const pr = document.querySelector(`[data-pr="${id}"]`); if(pr && p) pr.innerHTML = priceHTML(p);
 }
 function renderGrid(){
+  $("#marca").hidden = cat!=="Dulces Enchilados";
   const q = query.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
   const list = [...PRODUCTOS].sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")).filter(p => (cat==="Todo"||p.cat===cat) && (!q || p.nombre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").includes(q)));
   $("#grid").innerHTML = list.length ? list.map(p=>`<article class="p${p.oculto?" agotado":""}"><div class="pic" style="--pb:${PASTEL[PRODUCTOS.indexOf(p)%PASTEL.length]}">${pic(p)}${p.oculto?`<span class="badge">Agotado</span>`:""}</div><h3>${esc(p.nombre)}</h3><div class="price" data-pr="${esc(p.id)}">${priceHTML(p)}</div><div class="ctl" data-card="${esc(p.id)}">${cardCtl(p)}</div></article>`).join("") : `<p class="empty">No encontramos ese producto. Escríbenos por WhatsApp y te decimos si hay.</p>`;
