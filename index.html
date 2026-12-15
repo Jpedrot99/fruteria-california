@@ -935,7 +935,15 @@ $("#send").addEventListener("click", e=>{
 
 /* precios guardados de la última visita, para que salgan al instante */
 let preciosListos = !HOJA_PRECIOS;
-function aplicarPrecios(d){ for(const id in d){ const p = byId[id], c = CLAVES[id]; if(p){ if(d[id].precio>0) p.precio = d[id].precio; p.oculto = !!d[id].oculto; } else if(c){ if(d[id].precio>0) c.v.precio = d[id].precio; c.v.agotado = !!d[id].oculto; } } revisarTamanos(); }
+// columna "Por" de la hoja: kilo, pieza, caja, bolsa, manojo, charola
+const UNIDAD = {kilo:"kg", kg:"kg", pieza:"pza", pza:"pza", caja:"caja", bolsa:"bolsa", manojo:"manojo", charola:"charola"};
+function ponUnidad(p, por){
+  const u = UNIDAD[String(por||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/s$/,"")];
+  if(!u || u===p.unidad) return;
+  p.unidad = u;
+  if(u!=="kg"){ p.pieza = 0; p.alt = 0; p.pesos = 0; p.paso = 0; }
+}
+function aplicarPrecios(d){ for(const id in d){ const p = byId[id], c = CLAVES[id]; if(p){ if(d[id].precio>0) p.precio = d[id].precio; p.oculto = !!d[id].oculto; if(d[id].por) ponUnidad(p, d[id].por); } else if(c){ if(d[id].precio>0) c.v.precio = d[id].precio; c.v.agotado = !!d[id].oculto; } } revisarTamanos(); }
 try{ const c = JSON.parse(localStorage.getItem("fc-precios")||"null"); if(c && HOJA_PRECIOS){ aplicarPrecios(c); preciosListos = true; } }catch(e){}
 function preciosLlegaron(){ if(!preciosListos){ preciosListos = true; renderGrid(); } }
 if(!preciosListos) setTimeout(preciosLlegaron, 4000);
@@ -955,9 +963,9 @@ function csv(t){
 if(HOJA_PRECIOS){
   fetch(HOJA_PRECIOS, {cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
     const rows = csv(t); const head = (rows.shift()||[]).map(x=>x.trim().toLowerCase());
-    const iC = head.findIndex(x=>x.startsWith("clave")), iP = head.findIndex(x=>x.startsWith("precio")), iD = head.findIndex(x=>x.startsWith("disponible"));
+    const iC = head.findIndex(x=>x.startsWith("clave")), iP = head.findIndex(x=>x.startsWith("precio")), iD = head.findIndex(x=>x.startsWith("disponible")), iU = head.findIndex(x=>x.startsWith("por"));
     if(iC<0 || iP<0) return;
-    const antes = PRODUCTOS.map(p=>p.oculto?1:0).join(""), d = {};
+    const antes = PRODUCTOS.map(p=>(p.oculto?1:0)+p.unidad).join(""), d = {};
     rows.forEach(r=>{
       const key = (r[iC]||"").trim(), c = CLAVES[key];
       if(c){ let v = String(r[iP]||"").replace(/[^0-9.,]/g,""); if(!v.includes(".")) v = v.replace(",","."); else v = v.replace(/,/g,"");
@@ -967,12 +975,13 @@ if(HOJA_PRECIOS){
       let v = String(r[iP]||"").replace(/[^0-9.,]/g,""); if(!v.includes(".")) v = v.replace(",","."); else v = v.replace(/,/g,"");
       const n = parseFloat(v); if(n>0) p.precio = n;
       if(iD>=0) p.oculto = /^\s*no/i.test(r[iD]||"");
-      d[p.id] = {precio:p.precio, oculto:!!p.oculto};
+      if(iU>=0) ponUnidad(p, r[iU]);
+      d[p.id] = {precio:p.precio, oculto:!!p.oculto, por:iU>=0 ? r[iU] : ""};
     });
     revisarTamanos();
     try{ localStorage.setItem("fc-precios", JSON.stringify(d)); }catch(e){}
     for(const k in cart){ if(!parse(k)) delete cart[k]; }
-    if(!preciosListos || antes !== PRODUCTOS.map(p=>p.oculto?1:0).join("")){ preciosListos = true; renderGrid(); }
+    if(!preciosListos || antes !== PRODUCTOS.map(p=>(p.oculto?1:0)+p.unidad).join("")){ preciosListos = true; renderGrid(); }
     else document.querySelectorAll("[data-pr]").forEach(el=>{ const p = byId[el.dataset.pr]; if(p) el.innerHTML = priceHTML(p); });
     renderCart(); refreshSend();
   }).catch(preciosLlegaron);
