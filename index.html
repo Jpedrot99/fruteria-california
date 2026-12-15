@@ -98,7 +98,8 @@ nav a:hover{background:light-dark(#e8f687,#34472b)}
 .opt{font-size:13px;color:var(--soft);gap:2px}
 .ctl{display:contents}
 .p .pic img.full{left:0;top:0;width:100%;height:100%;object-fit:cover;filter:none}
-.p.agotado .pic>img,.p.agotado .pic>svg{filter:grayscale(1);opacity:.55}
+.p .sl{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}.p .sl::-webkit-scrollbar{display:none}.p .pic .sl img{position:relative;flex:0 0 100%;scroll-snap-align:start}.p .dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px;pointer-events:none}.p .dots i{width:7px;height:7px;border-radius:50%;background:#fff9;box-shadow:0 0 2px #0006}.p .dots i.on{background:#fff}
+.p.agotado .pic>img,.p.agotado .pic>svg,.p.agotado .sl img{filter:grayscale(1);opacity:.55}
 .p.agotado h3,.p.agotado .price{opacity:.55}
 .badge{position:absolute;top:8px;left:8px;background:#eb2b0e;color:#fff;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px}
 .agot{margin-top:auto;font-size:14px;font-weight:700;color:var(--soft);text-align:center;padding:10px 0}
@@ -459,7 +460,7 @@ const PRODUCTOS = [
   {id:"skittles", nombre:"Skittles", cat:"Dulces Enchilados", precio:80, unidad:"bolsa", color:"#e63587", forma:"redondo", foto:"fotos/d-skittles.webp", fotoCompleta:true, opciones:[BOLSA("skittles",[80,80],[200,150])]},
   {id:"rainbow", nombre:"Rainbow", cat:"Dulces Enchilados", precio:80, unidad:"bolsa", color:"#e63587", forma:"redondo", foto:"fotos/d-rainbow.webp", fotoCompleta:true, opciones:[BOLSA("rainbow",[80,80],[200,150])]},
   {id:"watermelon", nombre:"Tiritas de Sandía", cat:"Dulces Enchilados", precio:80, unidad:"bolsa", color:"#e63587", forma:"redondo", foto:"fotos/d-watermelon.webp", fotoCompleta:true, opciones:[BOLSA("watermelon",[80,80],[200,150])]},
-  {id:"tuva", nombre:"Tiritas de Uva", cat:"Dulces Enchilados", precio:80, unidad:"bolsa", color:"#e63587", forma:"redondo", foto:"fotos/d-tuva.webp", fotoCompleta:true, opciones:[BOLSA("tuva",[80,80],[200,150])]},
+  {id:"tuva", nombre:"Tiritas de Uva", cat:"Dulces Enchilados", precio:80, unidad:"bolsa", color:"#e63587", forma:"redondo", foto:"fotos/d-tuva.webp", fotos:["fotos/d-tuva.webp","fotos/d-tuva2.webp"], fotoCompleta:true, opciones:[BOLSA("tuva",[80,80],[200,150])]},
   {id:"strawberry", nombre:"Tiritas de Fresa", cat:"Dulces Enchilados", precio:80, unidad:"bolsa", color:"#e63587", forma:"redondo", foto:"fotos/d-strawberry.webp", fotoCompleta:true, opciones:[BOLSA("strawberry",[80,80],[200,150])]},
   {id:"tirimix", nombre:"Tirimix", cat:"Dulces Enchilados", precio:80, unidad:"bolsa", color:"#e63587", forma:"redondo", opciones:[BOLSA("tirimix",[80,80],[200,150])]},
   {id:"mix", nombre:"Mix", cat:"Dulces Enchilados", precio:80, unidad:"bolsa", color:"#e63587", forma:"redondo", foto:"fotos/d-mix.webp", fotoCompleta:true, opciones:[BOLSA("mix",[80,80],[200,150])]},
@@ -694,6 +695,7 @@ const save = () => { try{ localStorage.setItem("fc-cart",JSON.stringify(cart)); 
 
 /* dibujos simples de cada producto */
 function pic(p){
+  if(p.fotos && p.fotos.length>1) return `<div class="sl">${p.fotos.map((f,i)=>`<img src="${esc(f)}" alt="" loading="lazy" class="full">`).join("")}</div><div class="dots">${p.fotos.map((f,i)=>`<i${i?"":' class="on"'}></i>`).join("")}</div>`;
   if(p.foto) return `<img src="${esc(p.foto)}" alt="" loading="lazy"${p.fotoCompleta?' class="full"':""}>`;
   const c = esc(p.color);
   const leaf = '<path d="M50 22c6-12 20-14 28-8-6 10-18 13-28 8z" fill="#5fae4b"/>';
@@ -914,6 +916,11 @@ document.addEventListener("click", e=>{
   const md = e.target.closest("button[data-m]"); if(md){ modo[md.dataset.id] = md.dataset.m; updateCard(md.dataset.id); const f = document.querySelector(`button[data-m="${md.dataset.m}"][data-id="${md.dataset.id}"]`); if(f) f.focus(); return; }
   const c = e.target.closest("[data-c]"); if(c){ cat = c.dataset.c; renderChips(); renderGrid(); }
 });
+$("#grid").addEventListener("scroll", e=>{
+  const sl = e.target; if(!sl.classList || !sl.classList.contains("sl")) return;
+  const n = Math.round(sl.scrollLeft / sl.clientWidth);
+  sl.nextElementSibling.querySelectorAll("i").forEach((d,i)=>d.classList.toggle("on", i===n));
+}, true);
 $("#grid").addEventListener("change", e=>{
   const t = e.target.closest("select[data-g]"); if(!t) return;
   const p = byId[t.dataset.id]; if(!p) return;
