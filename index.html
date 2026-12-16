@@ -791,7 +791,7 @@ const pend = {};
 const inicio = p => p.pesos || 1;
 function cardCtl(p){
   if(p.oculto) return `<p class="agot">Por hoy no tenemos. Vuelve mañana.</p>`;
-  const ix = selOf(p), m = (p.alt || kiloPesos(p)) ? (modo[p.id]||"") : "", e = eff(p,m), k = keyOf(p.id,ix,m), n = cart[k]||0;
+  const ix = selOf(p), m0 = modo[p.id]||"", m = (m0==="p" && p.alt) || (m0==="k" && kiloPesos(p)) ? m0 : "", e = eff(p,m), k = keyOf(p.id,ix,m), n = cart[k]||0;
   const tg = kiloPesos(p) ? `<div class="modo" role="group" aria-label="Cómo pedir ${esc(p.nombre)}"><button type="button" data-m="k" data-id="${esc(p.id)}" aria-pressed="${m==="k"}">Kilos</button><button type="button" data-m="" data-id="${esc(p.id)}" aria-pressed="${m!=="k"}">Pesos</button></div>` : p.alt ? `<div class="modo" role="group" aria-label="Cómo pedir ${esc(p.nombre)}"><button type="button" data-m="" data-id="${esc(p.id)}" aria-pressed="${m!=="p"}">${p.pesos?"Pesos":"Kilos"}</button><button type="button" data-m="p" data-id="${esc(p.id)}" aria-pressed="${m==="p"}">Piezas</button></div>` : "";
   return `${tg}${e.pieza?`<p class="pz">${p.alt?"Por pieza: se cobra según su peso.":"Se pide por pieza y se cobra según su peso."}</p>`:""}${e.pesos?`<p class="pz">Se pide por pesos: de $${e.pesos} en $${e.pesos}.</p>`:""}${optCtl(p,ix)}<div class="qty"><button type="button" data-pd="-1" data-k="${esc(k)}" aria-label="Menos">−</button><span>${qtyTxt(e, pend[k]||inicio(e))}</span><button type="button" data-pd="1" data-k="${esc(k)}" aria-label="Más">+</button></div><button type="button" class="add" data-add="${esc(k)}">Agregar</button>${n?`<p class="ya">En tu carrito: ${qtyTxt(e,n)}</p>`:""}`;
 }
@@ -1042,7 +1042,13 @@ function ponPieza(p, si, kg){
   else if(/^\s*s/i.test(si||"")){ const a = w || p.alt0 || p.pieza0; if(a>0){ p.alt = a; p.pieza = 0; p.paso = 0; p.pasoP = p.paso0||1; if(p.pieza0 && modo[p.id]===undefined) modo[p.id] = "p"; } }
   else if(/^\s*n/i.test(si||"")){ p.alt = 0; p.pieza = 0; p.paso = 0; }
 }
-function aplicarPrecios(d){ for(const id in d){ const p = byId[id], c = CLAVES[id]; if(p){ if(d[id].precio>0) p.precio = d[id].precio; p.oculto = !!d[id].oculto; if(d[id].por) ponUnidad(p, d[id].por); if(d[id].si!==undefined) ponPieza(p, d[id].si, d[id].kg); } else if(c){ if(d[id].precio>0) c.v.precio = d[id].precio; c.v.agotado = !!d[id].oculto; } } revisarTamanos(); }
+// columna "También por pesos" (Sí/No): pedir de $10 en $10
+function ponPesos(p, si){
+  if(p.unidad!=="kg" || p.pieza) return;
+  if(p.pesos0===undefined) p.pesos0 = p.pesos||0;
+  if(/^\s*s/i.test(si||"")) p.pesos = p.pesos0||10; else if(/^\s*n/i.test(si||"")) p.pesos = 0;
+}
+function aplicarPrecios(d){ for(const id in d){ const p = byId[id], c = CLAVES[id]; if(p){ if(d[id].precio>0) p.precio = d[id].precio; p.oculto = !!d[id].oculto; if(d[id].por) ponUnidad(p, d[id].por); if(d[id].si!==undefined) ponPieza(p, d[id].si, d[id].kg); if(d[id].ps!==undefined) ponPesos(p, d[id].ps); } else if(c){ if(d[id].precio>0) c.v.precio = d[id].precio; c.v.agotado = !!d[id].oculto; } } revisarTamanos(); }
 try{ const c = JSON.parse(localStorage.getItem("fc-precios")||"null"); if(c && HOJA_PRECIOS){ aplicarPrecios(c); preciosListos = true; } }catch(e){}
 function preciosLlegaron(){ if(!preciosListos){ preciosListos = true; renderGrid(); } }
 if(!preciosListos) setTimeout(preciosLlegaron, 4000);
@@ -1062,9 +1068,9 @@ function csv(t){
 if(HOJA_PRECIOS){
   fetch(HOJA_PRECIOS, {cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
     const rows = csv(t); const head = (rows.shift()||[]).map(x=>x.trim().toLowerCase());
-    const iC = head.findIndex(x=>x.startsWith("clave")), iP = head.findIndex(x=>x.startsWith("precio")), iD = head.findIndex(x=>x.startsWith("disponible")), iU = head.findIndex(x=>x.startsWith("por")), iS = head.findIndex(x=>/^tambi[eé]n/.test(x)), iK = head.findIndex(x=>x.startsWith("kg"));
+    const iC = head.findIndex(x=>x.startsWith("clave")), iP = head.findIndex(x=>x.startsWith("precio")), iD = head.findIndex(x=>x.startsWith("disponible")), iU = head.findIndex(x=>x.startsWith("por")), iS = head.findIndex(x=>/^tambi[eé]n.*pieza/.test(x)), iW = head.findIndex(x=>/^tambi[eé]n.*pesos/.test(x)), iK = head.findIndex(x=>x.startsWith("kg"));
     if(iC<0 || iP<0) return;
-    const firma = () => PRODUCTOS.map(p=>(p.oculto?1:0)+p.unidad+(p.alt||0)+(p.pieza||0)).join(""), antes = firma(), d = {};
+    const firma = () => PRODUCTOS.map(p=>(p.oculto?1:0)+p.unidad+(p.alt||0)+(p.pieza||0)+"$"+(p.pesos||0)).join(""), antes = firma(), d = {};
     rows.forEach(r=>{
       const key = (r[iC]||"").trim(), c = CLAVES[key];
       if(c){ let v = String(r[iP]||"").replace(/[^0-9.,]/g,""); if(!v.includes(".")) v = v.replace(",","."); else v = v.replace(/,/g,"");
@@ -1076,7 +1082,9 @@ if(HOJA_PRECIOS){
       if(iD>=0) p.oculto = /^\s*no/i.test(r[iD]||"");
       if(iU>=0) ponUnidad(p, r[iU]);
       if(iS>=0) ponPieza(p, r[iS], iK>=0 ? r[iK] : "");
-      d[p.id] = {precio:p.precio, oculto:!!p.oculto, por:iU>=0 ? r[iU] : ""}; if(iS>=0){ d[p.id].si = r[iS]||""; d[p.id].kg = iK>=0 ? r[iK]||"" : ""; }
+      const pesosAntes = p.pesos||0; if(iW>=0) ponPesos(p, r[iW]);
+      if((p.pesos||0)!==pesosAntes) for(const k in cart){ if(k.split(/[|]/)[0]===p.id) delete cart[k]; }
+      d[p.id] = {precio:p.precio, oculto:!!p.oculto, por:iU>=0 ? r[iU] : ""}; if(iS>=0){ d[p.id].si = r[iS]||""; d[p.id].kg = iK>=0 ? r[iK]||"" : ""; } if(iW>=0) d[p.id].ps = r[iW]||"";
     });
     revisarTamanos();
     try{ localStorage.setItem("fc-precios", JSON.stringify(d)); }catch(e){}
