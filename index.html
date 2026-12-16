@@ -495,13 +495,13 @@ const PRODUCTOS = [
   {id:"floretes", nombre:"Floretes de Brócoli",            cat:"Verduras", precio:38, unidad:"bolsa", color:"#2f7d32", forma:"racimo"},
   {id:"espbaby", nombre:"Espinaca Baby Popeye",           cat:"Verduras", precio:62, unidad:"bolsa", color:"#3d8b40", forma:"hoja", foto:"fotos/espbaby.webp"},
   {id:"espinaca", nombre:"Espinaca Popeye",                cat:"Verduras", precio:35, unidad:"bolsa", color:"#2f6b2f", forma:"hoja", foto:"fotos/espinaca.webp"},
-  {id:"poblano", nombre:"Chile Poblano",                  cat:"Chiles", precio:91, unidad:"kg", alt:0.114, pesos:10, color:"#1f5a2a", forma:"chile", foto:"fotos/poblano.webp"},
-  {id:"hungaro", nombre:"Chile Húngaro",                  cat:"Chiles", precio:80, unidad:"kg", alt:0.05, pesos:10, color:"#e8d84a", forma:"chile", foto:"fotos/hungaro.webp"},
-  {id:"anaheim", nombre:"Chile Anaheim",                  cat:"Chiles", precio:80, unidad:"kg", alt:0.08, pesos:10, color:"#5aa03a", forma:"chile", foto:"fotos/anaheim.webp"},
-  {id:"jalapeno", nombre:"Chile Jalapeño",                 cat:"Chiles", precio:40, unidad:"kg", alt:0.06, pesos:10, color:"#2b6e2f", forma:"chile", foto:"fotos/jalapeno.webp"},
-  {id:"caloro", nombre:"Chile Caloro",                   cat:"Chiles", precio:60, unidad:"kg", alt:0.04, pesos:10, color:"#f2c94c", forma:"chile", foto:"fotos/caloro.webp"},
-  {id:"serrano", nombre:"Chile Serrano",                  cat:"Chiles", precio:99, unidad:"kg", alt:0.013, pesos:10, color:"#2f8a3a", forma:"chile", foto:"fotos/serrano.webp"},
-  {id:"habanero", nombre:"Chile Habanero",                 cat:"Chiles", precio:129, unidad:"kg", alt:0.011, pesos:10, color:"#f28a1d", forma:"chile", foto:"fotos/habanero.webp"},
+  {id:"poblano", nombre:"Chile Poblano",                  cat:"Chiles", precio:91, unidad:"kg", pesos:10, color:"#1f5a2a", forma:"chile", foto:"fotos/poblano.webp"},
+  {id:"hungaro", nombre:"Chile Húngaro",                  cat:"Chiles", precio:80, unidad:"kg", pesos:10, color:"#e8d84a", forma:"chile", foto:"fotos/hungaro.webp"},
+  {id:"anaheim", nombre:"Chile Anaheim",                  cat:"Chiles", precio:80, unidad:"kg", pesos:10, color:"#5aa03a", forma:"chile", foto:"fotos/anaheim.webp"},
+  {id:"jalapeno", nombre:"Chile Jalapeño",                 cat:"Chiles", precio:40, unidad:"kg", pesos:10, color:"#2b6e2f", forma:"chile", foto:"fotos/jalapeno.webp"},
+  {id:"caloro", nombre:"Chile Caloro",                   cat:"Chiles", precio:60, unidad:"kg", pesos:10, color:"#f2c94c", forma:"chile", foto:"fotos/caloro.webp"},
+  {id:"serrano", nombre:"Chile Serrano",                  cat:"Chiles", precio:99, unidad:"kg", pesos:10, color:"#2f8a3a", forma:"chile", foto:"fotos/serrano.webp"},
+  {id:"habanero", nombre:"Chile Habanero",                 cat:"Chiles", precio:129, unidad:"kg", pesos:10, color:"#f28a1d", forma:"chile", foto:"fotos/habanero.webp"},
   {id:"arbol",  nombre:"Chile de Árbol 100 g",           cat:"Chiles", precio:25, unidad:"bolsa", color:"#b3261e", forma:"chile", foto:"fotos/arbol.webp"},
   {id:"puya",   nombre:"Chile Puya 100 g",               cat:"Chiles", precio:25, unidad:"bolsa", color:"#8f1d1d", forma:"chile", foto:"fotos/puya.webp"},
   {id:"guajillo", nombre:"Chile Guajillo 100 g",           cat:"Chiles", precio:22, unidad:"bolsa", color:"#7a1a14", forma:"chile", foto:"fotos/guajillo.webp"},
@@ -731,12 +731,14 @@ const CLAVES = {}; PRODUCTOS.forEach(p=>(p.opciones||[]).forEach(g=>g.valores.fo
 // un producto con tamaños se agota si todos sus tamaños están agotados
 function revisarTamanos(){ PRODUCTOS.forEach(p=>{ const g = (p.opciones||[]).find(g=>g.valores.some(v=>v && v.clave)); if(g){ p.oculto = g.valores.every(v=>v.agotado); const ok = g.valores.filter(v=>!v.agotado).map(v=>v.precio); if(ok.length) p.precio = Math.min(...ok); } }); }
 revisarTamanos();
-const keyOf = (id,ix,m) => (m==="p" ? id+"~p" : id) + (ix.length ? "|"+ix.join(",") : "");
-const eff = (p,m) => m==="p" && p.alt ? {...p, pieza:p.alt, pesos:0, paso:p.pasoP||1} : p;
+const keyOf = (id,ix,m) => (m ? id+"~"+m : id) + (ix.length ? "|"+ix.join(",") : "");
+const eff = (p,m) => m==="p" && p.alt ? {...p, pieza:p.alt, pesos:0, paso:p.pasoP||1} : m==="k" && p.pesos ? {...p, pesos:0} : p;
+// productos por pesos sin piezas (chiles): botón Kilos / Pesos
+const kiloPesos = p => p.pesos && !p.alt;
 const modo = {};
 function parse(k){
   const [h,s] = String(k).split("|"); const [id,m0] = h.split("~"); const base = byId[id]; if(!base || base.oculto) return null;
-  const m = m0==="p" && base.alt ? "p" : ""; const p = eff(base,m);
+  const m = m0==="p" && base.alt ? "p" : m0==="k" && kiloPesos(base) ? "k" : ""; const p = eff(base,m);
   const parts = s ? s.split(",").map(Number) : [];
   const ix = opts(p).map((g,i)=>{ const v = parts[i]; return Number.isInteger(v)&&v>=0&&v<g.valores.length ? v : 0; });
   if(opts(p).some((g,i)=>g.valores[ix[i]].agotado)) return null;
@@ -789,8 +791,8 @@ const pend = {};
 const inicio = p => p.pesos || 1;
 function cardCtl(p){
   if(p.oculto) return `<p class="agot">Por hoy no tenemos. Vuelve mañana.</p>`;
-  const ix = selOf(p), m = p.alt ? (modo[p.id]||"") : "", e = eff(p,m), k = keyOf(p.id,ix,m), n = cart[k]||0;
-  const tg = p.alt ? `<div class="modo" role="group" aria-label="Cómo pedir ${esc(p.nombre)}"><button type="button" data-m="" data-id="${esc(p.id)}" aria-pressed="${m!=="p"}">${p.pesos?"Pesos":"Kilos"}</button><button type="button" data-m="p" data-id="${esc(p.id)}" aria-pressed="${m==="p"}">Piezas</button></div>` : "";
+  const ix = selOf(p), m = (p.alt || kiloPesos(p)) ? (modo[p.id]||"") : "", e = eff(p,m), k = keyOf(p.id,ix,m), n = cart[k]||0;
+  const tg = kiloPesos(p) ? `<div class="modo" role="group" aria-label="Cómo pedir ${esc(p.nombre)}"><button type="button" data-m="k" data-id="${esc(p.id)}" aria-pressed="${m==="k"}">Kilos</button><button type="button" data-m="" data-id="${esc(p.id)}" aria-pressed="${m!=="k"}">Pesos</button></div>` : p.alt ? `<div class="modo" role="group" aria-label="Cómo pedir ${esc(p.nombre)}"><button type="button" data-m="" data-id="${esc(p.id)}" aria-pressed="${m!=="p"}">${p.pesos?"Pesos":"Kilos"}</button><button type="button" data-m="p" data-id="${esc(p.id)}" aria-pressed="${m==="p"}">Piezas</button></div>` : "";
   return `${tg}${e.pieza?`<p class="pz">${p.alt?"Por pieza: se cobra según su peso.":"Se pide por pieza y se cobra según su peso."}</p>`:""}${e.pesos?`<p class="pz">Se pide por pesos: de $${e.pesos} en $${e.pesos}.</p>`:""}${optCtl(p,ix)}<div class="qty"><button type="button" data-pd="-1" data-k="${esc(k)}" aria-label="Menos">−</button><span>${qtyTxt(e, pend[k]||inicio(e))}</span><button type="button" data-pd="1" data-k="${esc(k)}" aria-label="Más">+</button></div><button type="button" class="add" data-add="${esc(k)}">Agregar</button>${n?`<p class="ya">En tu carrito: ${qtyTxt(e,n)}</p>`:""}`;
 }
 const priceHTML = p => preciosListos ? `${money(precioDe(p,selOf(p)))} <small>${POR[p.unidad]||""}</small>` : `<span class="cargando" aria-label="Cargando precio"></span>`;
@@ -1078,7 +1080,7 @@ if(HOJA_PRECIOS){
     });
     revisarTamanos();
     try{ localStorage.setItem("fc-precios", JSON.stringify(d)); }catch(e){}
-    for(const k in cart){ const id = k.split(/[~|]/)[0], b = byId[id]; if(!parse(k) || (k.includes("~p") && !(b&&b.alt)) || (b && b.pieza0 && b.alt && !k.includes("~p"))) delete cart[k]; }
+    for(const k in cart){ const id = k.split(/[~|]/)[0], b = byId[id]; if(!parse(k) || (k.includes("~p") && !(b&&b.alt)) || (k.includes("~k") && !(b&&kiloPesos(b))) || (b && b.pieza0 && b.alt && !k.includes("~p"))) delete cart[k]; }
     if(!preciosListos || antes !== firma()){ preciosListos = true; renderGrid(); }
     else document.querySelectorAll("[data-pr]").forEach(el=>{ const p = byId[el.dataset.pr]; if(p) el.innerHTML = priceHTML(p); });
     renderCart(); refreshSend();
