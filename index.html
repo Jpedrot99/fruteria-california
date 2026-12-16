@@ -147,6 +147,7 @@ nav a:hover{background:light-dark(#e8f687,#34472b)}
 .pz{margin:0;font-size:13px;line-height:1.35;color:var(--soft)}
 .opt{font-size:13px;color:var(--soft);gap:2px}
 .ctl{display:contents}
+.p .add{margin-top:8px}.p .qty{margin-top:auto}.ya{margin:6px 0 0;font-size:13px;font-weight:700;color:var(--grn);text-align:center}
 .p .pic img.full{left:0;top:0;width:100%;height:100%;object-fit:cover;filter:none}
 .p .sl{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}.p .sl::-webkit-scrollbar{display:none}.p .pic .sl img{position:relative;flex:0 0 100%;scroll-snap-align:start}.p .dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px;pointer-events:none}.p .dots i{width:7px;height:7px;border-radius:50%;background:#fff9;box-shadow:0 0 2px #0006}.p .dots i.on{background:#fff}
 @media (hover:hover) and (pointer:fine){.p .sl{overflow:hidden}.p .pic .sl img:nth-child(n+2){position:absolute;inset:0;opacity:0;transition:opacity .25s}.p .pic:hover .sl img:nth-child(2){opacity:1}.p .pic:hover .dots i:first-child{background:#fff9}.p .pic:hover .dots i:nth-child(2){background:#fff}}
@@ -714,7 +715,7 @@ const PASTEL = ["#e8f687","#fee0ff","#c5e0f1","#fff5a3","#dfbace","#e2f4f8"];
 const DIAS = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 const byId = Object.fromEntries(PRODUCTOS.map(p=>[p.id,p]));
 const porKilo = p => p.unidad==="kg" && !p.pieza && !p.pesos;
-const step = p => p.pesos ? p.pesos : porKilo(p) ? 0.5 : (p.paso||1);
+const step = p => p.pesos ? p.pesos : porKilo(p) ? 0.25 : (p.paso||1);
 const UNI = {pza:["pza","pzas"], caja:["caja","cajas"], bolsa:["bolsa","bolsas"], manojo:["manojo","manojos"], charola:["charola","charolas"]};
 const FR = {0.25:"¼", 0.5:"½", 0.75:"¾"};
 const numTxt = q => { const w = Math.floor(q), f = Math.round((q-w)*100)/100; return f ? (w ? `${w} ${FR[f]||f}` : (FR[f]||String(f))) : String(w); };
@@ -783,11 +784,14 @@ function renderChips(){
   $("#chips").innerHTML = ["Todo",...CATEGORIAS].map(c=>`<button type="button" class="chip" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
 }
 
+// cantidad escogida en la tarjeta (todavía no está en el carrito)
+const pend = {};
+const inicio = p => p.pesos || 1;
 function cardCtl(p){
   if(p.oculto) return `<p class="agot">Por hoy no tenemos. Vuelve mañana.</p>`;
   const ix = selOf(p), m = p.alt ? (modo[p.id]||"") : "", e = eff(p,m), k = keyOf(p.id,ix,m), n = cart[k]||0;
   const tg = p.alt ? `<div class="modo" role="group" aria-label="Cómo pedir ${esc(p.nombre)}"><button type="button" data-m="" data-id="${esc(p.id)}" aria-pressed="${m!=="p"}">${p.pesos?"Pesos":"Kilos"}</button><button type="button" data-m="p" data-id="${esc(p.id)}" aria-pressed="${m==="p"}">Piezas</button></div>` : "";
-  return `${tg}${e.pieza?`<p class="pz">${p.alt?"Por pieza: se cobra según su peso.":"Se pide por pieza y se cobra según su peso."}</p>`:""}${e.pesos?`<p class="pz">Se pide por pesos: de $${e.pesos} en $${e.pesos}.</p>`:""}${optCtl(p,ix)}${n?qtyCtl(e,n,k,label(p,ix)):`<button type="button" class="add" data-d="1" data-k="${esc(k)}">Agregar</button>`}`;
+  return `${tg}${e.pieza?`<p class="pz">${p.alt?"Por pieza: se cobra según su peso.":"Se pide por pieza y se cobra según su peso."}</p>`:""}${e.pesos?`<p class="pz">Se pide por pesos: de $${e.pesos} en $${e.pesos}.</p>`:""}${optCtl(p,ix)}<div class="qty"><button type="button" data-pd="-1" data-k="${esc(k)}" aria-label="Menos">−</button><span>${qtyTxt(e, pend[k]||inicio(e))}</span><button type="button" data-pd="1" data-k="${esc(k)}" aria-label="Más">+</button></div><button type="button" class="add" data-add="${esc(k)}">Agregar</button>${n?`<p class="ya">En tu carrito: ${qtyTxt(e,n)}</p>`:""}`;
 }
 const priceHTML = p => preciosListos ? `${money(precioDe(p,selOf(p)))} <small>${POR[p.unidad]||""}</small>` : `<span class="cargando" aria-label="Cargando precio"></span>`;
 // actualiza solo los botones de una tarjeta (sin redibujar fotos)
@@ -872,8 +876,7 @@ function change(k,d){
   const r = parse(k); if(!r) return; const p = r.p;
   const st = step(p); const next = Math.max(0, Math.round(Math.round(((cart[k]||0) + d*st)/st)*st*100)/100);
   if(next) cart[k] = next; else delete cart[k];
-  if(d>0 && next===step(p)) toast(`${label(p,r.ix)} agregado`);
-  updateCard(r.base.id); renderCart();
+    updateCard(r.base.id); renderCart();
 }
 
 let tt;
@@ -980,6 +983,12 @@ function openCart(on){
 /* eventos */
 document.addEventListener("click", e=>{
   const dl = e.target.closest("[data-del]"); if(dl){ const r = parse(dl.dataset.del); delete cart[dl.dataset.del]; if(r) updateCard(r.base.id); renderCart(); refreshSend(); const n = document.querySelector("#items .del") || $("#closeCart"); n.focus(); return; }
+  const pd = e.target.closest("[data-pd]"); if(pd){ const r = parse(pd.dataset.k); if(!r) return; const k = pd.dataset.k, st = step(r.p);
+    const v = Math.round(Math.max(st, (pend[k]||inicio(r.p)) + Number(pd.dataset.pd)*st)*100)/100; pend[k] = v; updateCard(r.base.id); return; }
+  const ad = e.target.closest("[data-add]"); if(ad){ const k = ad.dataset.add, r = parse(k); if(!r) return; const q = pend[k]||inicio(r.p);
+    cart[k] = Math.round(((cart[k]||0) + q)*100)/100; delete pend[k]; toast(`Agregado ✓ ${qtyTxt(r.p,q)} de ${label(r.p,r.ix)}`);
+    gtag("event","add_to_cart",{currency:"MXN", value:lineTotal(r.p,r.ix,q), items:[{item_id:r.base.id, item_name:r.base.nombre, quantity:q}]});
+    updateCard(r.base.id); renderCart(); refreshSend(); return; }
   const b = e.target.closest("[data-d]"); if(b){ change(b.dataset.k, Number(b.dataset.d)); refreshSend(); return; }
   const md = e.target.closest("button[data-m]"); if(md){ modo[md.dataset.id] = md.dataset.m; updateCard(md.dataset.id); const f = document.querySelector(`button[data-m="${md.dataset.m}"][data-id="${md.dataset.id}"]`); if(f) f.focus(); return; }
   const c = e.target.closest("[data-c]"); if(c){ cat = c.dataset.c; renderChips(); renderGrid(); }
