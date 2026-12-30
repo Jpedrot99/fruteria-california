@@ -140,8 +140,11 @@ header.solid .pill{background:#1d2b12;color:#fff}
 .q.full .mas,.q.full .qty{box-shadow:0 0 0 4px var(--b)}
 .qty{display:flex;align-items:center;border-radius:99px;min-height:54px}.qty button{width:46px;height:54px;background:none;color:inherit;font-size:26px;line-height:1;padding:0;border-radius:99px}.qty span{min-width:3.6em;text-align:center;font-weight:700;white-space:nowrap}
 .enc{min-height:54px;padding:0 18px;border-radius:99px;background:var(--i);color:var(--b);font-weight:700}
-.q.agotado .ver>img{filter:grayscale(1);opacity:.55}
-.agot{font-weight:700;font-size:17px}.ctl .agot{background:var(--i);color:var(--b);border-radius:99px;padding:8px 16px}
+/* agotado: todo gris y franja roja cruzada */
+.q.agotado,#ficha.agotado{--b:#dcdedb!important;--i:#6b7068!important}
+.q.agotado .ver img,.q.agotado .ver svg,#ficha.agotado .foto4>img,#ficha.agotado .foto4>svg{filter:grayscale(1)!important;opacity:.38!important}
+.q.agotado .price,#ficha.agotado .price{text-decoration:line-through}
+.agot{font-weight:700;font-size:17px}.q.agotado .ctl{left:-8%;right:-8%;bottom:auto;top:60%;transform:rotate(-7deg);pointer-events:none}.ctl .agot{background:#d3190f;color:#fff;text-align:center;font:400 clamp(22px,11cqi,40px)/1 Modak,"Arial Black",sans-serif;padding:10px 0 8px}#fctl .agot{background:#d3190f;color:#fff;border-radius:18px;padding:14px 20px;font-size:19px}
 .q.fin{background:#1d2b12;color:#FFF3D6;padding:22px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:12px}.q.fin h3{font-size:min(48px,12cqi)}.q.fin .pill{background:#FFD93B;color:#1d2b12;min-height:46px;padding:0 18px;font-size:16px}
 .empty{grid-column:1/-1;padding:22px var(--gut);font-size:20px}
 
@@ -1080,7 +1083,7 @@ $("#hf").onclick = e => { solo = false; abre(PORTADA[en][0], e); };
 let volver = null;
 const orden = () => lista.some(p=>p.id===abierta) ? lista : ORDEN;
 function llena(id){ abierta = id; const p = byId[id], f = $("#ficha"); f.style.cssText = col(id)+`;--x:${f.dataset.x||"50%"};--y:${f.dataset.y||"50%"}`;
-  $("#ff").className = "foto4"+(p.fotoCompleta?" full":""); $("#ff").innerHTML = foto4(p,1) + ((p.fotos||[]).length>1 ? `<div class="otras">${p.fotos.map((x,i)=>`<button type="button" data-foto="${esc(x)}" aria-pressed="${!i}" aria-label="Foto ${i+1}"><img src="${esc(x)}" alt=""></button>`).join("")}</div>` : ""); $("#fn").textContent = p.nombre; f.scrollTop = 0; updateCard(id); }
+  $("#ff").className = "foto4"+(p.fotoCompleta?" full":""); $("#ff").innerHTML = foto4(p,1) + ((p.fotos||[]).length>1 ? `<div class="otras">${p.fotos.map((x,i)=>`<button type="button" data-foto="${esc(x)}" aria-pressed="${!i}" aria-label="Foto ${i+1}"><img src="${esc(x)}" alt=""></button>`).join("")}</div>` : ""); $("#fn").textContent = p.nombre; f.scrollTop = 0; f.classList.toggle("agotado", !!p.oculto); updateCard(id); }
 function abre(id, e){ const f = $("#ficha"); volver = document.activeElement; f.dataset.x = (e&&e.clientX||innerWidth/2)+"px"; f.dataset.y = (e&&e.clientY||innerHeight/2)+"px"; llena(id); f.classList.add("on"); $("#todo").inert = $("#cab").inert = true; document.body.style.overflow = "hidden"; $("#fx").focus({preventScroll:true}); }
 cierra = () => { if(!abierta) return; const id = abierta; abierta = null; $("#ficha").classList.remove("on"); $("#todo").inert = $("#cab").inert = false; document.body.style.overflow = "";
   const v = volver && volver.isConnected ? volver : document.querySelector(`.ver[data-ver="${id}"]`); if(v) v.focus({preventScroll:true}); }
