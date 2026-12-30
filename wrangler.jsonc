@@ -2,6 +2,7 @@
   "name": "fruteria-california",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  "previews": {},
   "routes": [
     { "pattern": "fruteriacalifornia.mx/*", "zone_name": "fruteriacalifornia.mx" },
     { "pattern": "www.fruteriacalifornia.mx/*", "zone_name": "fruteriacalifornia.mx" }

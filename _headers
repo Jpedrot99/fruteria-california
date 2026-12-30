@@ -1,3 +1,7 @@
 # Solo en la dirección temporal: que Google no la muestre
 https://fruteria-california.jpedrot99.workers.dev/*
   X-Robots-Tag: noindex
+
+# Tampoco las vistas de prueba de cada cambio
+https://:prueba.jpedrot99.workers.dev/*
+  X-Robots-Tag: noindex
