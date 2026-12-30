@@ -128,7 +128,7 @@ header.solid .pill{background:#1d2b12;color:#fff}
 @media(hover:hover){.q:hover .ver>img{transform:rotate(-3deg) scale(1.04)}}
 .q.largo .ver>img,.q.largo .ver>svg{height:48%}
 .q.h2{grid-row:span 2}.q.h2 .n{--m:52px}.q.h2 .ver>img{width:84%;height:62%;object-position:right bottom}
-.q.full .ver{flex-direction:column;align-items:stretch;padding:0}.q.full .tx{padding:20px 22px 12px}
+.q.full.h2 .n{--m:44px}.q.full .ver{flex-direction:column;align-items:stretch;padding:0}.q.full .tx{padding:20px 22px 12px}
 .fd{position:relative;flex:1;min-height:0;display:block;overflow:hidden}.fd img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fd .dos{opacity:0;transition:opacity .25s}
 @media(hover:hover) and (pointer:fine){.q:hover .fd .dos{opacity:1}}
 .cargando{display:inline-block;width:4.5em;height:.8em;border-radius:99px;background:currentColor;opacity:.22}
@@ -141,6 +141,7 @@ header.solid .pill{background:#1d2b12;color:#fff}
 /* agotado: todo gris y franja roja cruzada */
 .q.agotado,#ficha.agotado{--b:#dcdedb!important;--i:#6b7068!important}
 .q.agotado .ver img,.q.agotado .ver svg,#ficha.agotado .foto4>img,#ficha.agotado .foto4>svg{filter:grayscale(1)!important;opacity:.38!important}
+.q.agotado .fd .dos{display:none}
 .q.agotado .price,#ficha.agotado .price{text-decoration:line-through}
 .agot{font-weight:700;font-size:17px}.q.agotado .ctl{left:-8%;right:-8%;bottom:auto;top:60%;transform:rotate(-7deg);pointer-events:none}.ctl .agot{background:#d3190f;color:#fff;text-align:center;font:400 clamp(22px,11cqi,40px)/1 Modak,"Arial Black",sans-serif;padding:10px 0 8px}#fctl .agot{background:#d3190f;color:#fff;border-radius:18px;padding:14px 20px;font-size:19px}
 .q.fin{background:#1d2b12;color:#FFF3D6;padding:22px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:12px}.q.fin h3{font-size:min(48px,12cqi)}.q.fin .pill{background:#FFD93B;color:#1d2b12;min-height:46px;padding:0 18px;font-size:16px}
@@ -769,15 +770,33 @@ function updateCard(id){
   if(abierta===id){ $("#fctl").innerHTML = cardCtl(p); $("#fp").innerHTML = priceHTML(p); }
 }
 let lista = [];
+// los dulces llevan cuadro alto para que luzca la foto; en computadora también algunas frutas
+const alto = p => p.fotoCompleta ? "h2" : innerWidth>640 && ALTO[p.id] || "";
+// acomoda los cuadros como lo hace la página y dice qué hueco queda al final (null si queda más de uno)
+function hueco(l, cols){
+  const o = []; const libre = (r,c) => !(o[r]&&o[r][c]);
+  l.forEach(p=>{ const n = alto(p) ? 2 : 1; for(let r=0;;r++) for(let c=0;c<cols;c++) if(libre(r,c) && (n<2||libre(r+1,c))){ for(let k=0;k<n;k++) (o[r+k] = o[r+k]||[])[c] = 1; return; } });
+  const h = []; o.forEach((f,r)=>{ for(let c=0;c<cols;c++) if(!f[c]) h.push([r,c]); });
+  if(!h.length) return [cols,1];
+  const w = h.filter(x=>x[0]===h[0][0]).length, a = o.length-h[0][0];
+  return w*a===h.length && h.every(x=>x[1]>=cols-w) ? [w,a] : null;
+}
+// si un cuadro alto deja huecos al final, se adelanta unos lugares
+function acomoda(l, cols){
+  if(hueco(l,cols)) return l;
+  const u = l.map(p=>!!alto(p)).lastIndexOf(true);
+  for(let k=1;k<=cols*2 && k<=u;k++){ const m = [...l]; m.splice(u-k,0,...m.splice(u,1)); if(hueco(m,cols)) return m; }
+  return l;
+}
 function renderGrid(){
   $("#marca").hidden = cat!=="Dulces Enchilados";
   const nq = s => s.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""), q = nq(query);
   lista = ORDEN.filter(p => (cat==="Todo"||p.cat===cat) && (!q || nq(p.nombre).includes(q)));
-  const cols = getComputedStyle($("#grid")).gridTemplateColumns.split(" ").length; let area = 0;
-  $("#grid").innerHTML = lista.length ? lista.map((p,i)=>{
-    const g = i < lista.length-6 && innerWidth>640 && ALTO[p.id] || "", w = p.nombre.split(" "), l = Math.max(4,...w.map(x=>x.length)); area += g ? 2 : 1;
-    return `<article class="q ${g}${p.fotoCompleta?" full":""}${p.oculto?" agotado":""}${w.length>1?" largo":""}" style="${col(p.id)};--l:${l}${w.length>1?`;--mc:${g==="w2"?"11.5cqi":g?"17cqi":w.length>2||p.fotoCompleta?"12.5cqi":"15.5cqi"}`:""}"><button type="button" class="ver" data-ver="${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}"><span class="tx"><span class="n">${esc(p.nombre.toLowerCase().replace(/100.g$/,"100\u00a0g"))}</span><span class="price" data-pr="${esc(p.id)}">${priceHTML(p)}</span></span>${fotoTile(p,g)}</button><div class="ctl" data-card="${esc(p.id)}">${tileCtl(p)}</div></article>`; }).join("")
-    + `<div class="q fin" style="grid-column:span ${cols-area%cols}"><h3>¿No ves lo que buscas?</h3><a class="pill" href="https://wa.me/${NEGOCIO.whatsapp}" target="_blank" rel="noopener">Pregúntanos</a></div>`
+  const cols = getComputedStyle($("#grid")).gridTemplateColumns.split(" ").length; lista = acomoda(lista, cols); const [fc,fr] = hueco(lista,cols) || [cols,1];
+  $("#grid").innerHTML = lista.length ? lista.map(p=>{
+    const g = alto(p), w = p.nombre.split(" "), l = Math.max(4,...w.map(x=>x.length));
+    return `<article class="q ${g}${p.fotoCompleta?" full":""}${p.oculto?" agotado":""}${w.length>1?" largo":""}" style="${col(p.id)};--l:${l}${w.length>1?`;--mc:${p.fotoCompleta?"15cqi":g?"17cqi":w.length>2?"12.5cqi":"15.5cqi"}`:""}"><button type="button" class="ver" data-ver="${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}"><span class="tx"><span class="n">${esc(p.nombre.toLowerCase().replace(/100.g$/,"100\u00a0g"))}</span><span class="price" data-pr="${esc(p.id)}">${priceHTML(p)}</span></span>${fotoTile(p,g)}</button><div class="ctl" data-card="${esc(p.id)}">${tileCtl(p)}</div></article>`; }).join("")
+    + `<div class="q fin" style="grid-column:span ${fc};grid-row:span ${fr}"><h3>¿No ves lo que buscas?</h3><a class="pill" href="https://wa.me/${NEGOCIO.whatsapp}" target="_blank" rel="noopener">Pregúntanos</a></div>`
     : `<p class="empty">No encontramos ese producto. Escríbenos por WhatsApp y te decimos si hay.</p>`;
 }
 const recoger = () => { const r = document.querySelector("input[name=entrega]:checked"); return !!r && r.value==="recoger"; };
