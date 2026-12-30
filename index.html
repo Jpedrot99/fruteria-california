@@ -124,11 +124,10 @@ header.solid .pill{background:#1d2b12;color:#fff}
 .q .tx{position:relative;z-index:2;display:block}
 .q .n{display:block;font-size:min(var(--m,36px),var(--mc,99cqi),calc(126cqi/var(--l)));line-height:.86}
 .q .price{display:block;font-weight:700;font-size:17px;margin-top:5px}.price small{font-size:inherit;font-weight:inherit}
-.q .ver>img,.q .ver>svg{position:absolute;right:2%;bottom:-7%;width:62%;height:58%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 14px 12px #0004);transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
-@media(hover:hover){.q:hover .ver>img{transform:rotate(-5deg) scale(1.07)}}
-.q.largo .ver>img,.q.largo .ver>svg{height:52%}
-.q.w2{grid-column:span 2}.q.w2 .n{--m:84px;font-size:min(var(--m),var(--mc,99cqi),calc(82cqi/var(--l)))}.q.w2 .ver>img{width:44%;height:88%;bottom:-3%;right:2%;object-position:center}
-.q.h2{grid-row:span 2}.q.h2 .n{--m:52px}.q.h2 .ver>img{width:88%;height:62%;right:-2%;bottom:-1%;object-position:center}
+.q .ver>img,.q .ver>svg{position:absolute;right:10px;bottom:10px;width:60%;height:53%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 14px 12px #0004);transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+@media(hover:hover){.q:hover .ver>img{transform:rotate(-3deg) scale(1.04)}}
+.q.largo .ver>img,.q.largo .ver>svg{height:48%}
+.q.h2{grid-row:span 2}.q.h2 .n{--m:52px}.q.h2 .ver>img{width:84%;height:62%;object-position:right bottom}
 .q.full .ver{flex-direction:column;align-items:stretch;padding:0}.q.full .tx{padding:20px 22px 12px}
 .fd{position:relative;flex:1;min-height:0;display:block;overflow:hidden}.fd img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fd .dos{opacity:0;transition:opacity .25s}
 @media(hover:hover) and (pointer:fine){.q:hover .fd .dos{opacity:1}}
@@ -217,7 +216,7 @@ header{padding-block:10px}header img{height:60px}header.solid img{height:48px}he
 .como,.donde{grid-template-columns:minmax(0,1fr)}
 .q .ver{padding:14px 15px}.q.full .tx{padding:14px 15px 10px}.q .n{--m:34px}.q .price{font-size:16px}.ctl{left:12px;bottom:12px}.mas{width:44px;height:44px}
 .q .qty{min-height:44px}.q .qty button{width:42px;height:44px}.q .qty span{min-width:3.2em;font-size:15px}
-.q.w2 .n{--m:58px}.q.h2 .n{--m:44px}.q.fin{padding:15px}
+.q.h2 .n{--m:44px}.q.fin{padding:15px}
 .fi4{grid-template-columns:minmax(0,1fr);align-content:start;gap:12px;padding:84px 20px 30px}.foto4{height:min(38svh,340px)}.dat{max-width:none;width:100%;gap:8px}#ficha .fl{top:calc(84px + min(19svh,170px))}#ficha #fant{left:10px}#ficha #fsig{right:10px}#ficha .fl{display:grid}
 .zc{padding:18px}.zp b{font-size:60px}.pie .ig{margin-left:0}
 }
@@ -749,7 +748,9 @@ const TONO = {};
 const col = id => { const [b,w,i] = PAL[TONO[id]]; return `--b:${b};--w:${w};--i:${i}`; };
 const foto4 = (p,g) => p.foto ? `<img src="${esc(g && GRANDE[p.id] ? `grandes/${p.id}.webp` : p.foto)}" alt="" loading="lazy" draggable="false">` : pic(p);
 // dulces: foto a todo lo ancho; en computadora, al pasar el mouse sale la segunda foto
-const fotoTile = (p,g) => p.fotoCompleta ? `<span class="fd">${(p.fotos||[p.foto]).slice(0,2).map((f,i)=>`<img src="${esc(f)}" alt="" loading="lazy" draggable="false"${i?' class="dos"':""}>`).join("")}</span>` : foto4(p,g);
+// qué parte de la foto del dulce se ve en el cuadro (0% arriba, 100% abajo)
+const ENCUADRE = {worms:"36%", panditas:"12%", sandias:"85%", strawberry:"42%"};
+const fotoTile = (p,g) => p.fotoCompleta ? `<span class="fd">${(p.fotos||[p.foto]).slice(0,2).map((f,i)=>`<img src="${esc(f)}" alt="" loading="lazy" draggable="false"${i?' class="dos"':ENCUADRE[p.id]?` style="object-position:50% ${ENCUADRE[p.id]}"`:""}>`).join("")}</span>` : foto4(p,g);
 const MAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>';
 // el + agrega directo, salvo cuando hay que escoger algo que cambia el producto (color, tamaño, presentación)
 const directo = p => !(p.opciones||[]).some(g=>g.titulo!=="Madurez");
