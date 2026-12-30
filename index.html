@@ -61,7 +61,6 @@ gtag('config', 'G-P26HE4T4DL');
   }]
 }
 </script>
-<link rel="preload" as="image" href="grandes/toronja.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Modak&family=Albert+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -734,7 +733,7 @@ const priceHTML = p => preciosListos ? `${money(precioDe(p,selOf(p)))} <small>${
 let abierta = null, cierra;  // producto que se ve en grande
 /* ===== cada producto con su color [fondo, palabra, tinta] ===== */
 const PAL = {coral:["#FF8A6B","#FFB9A2","#5A0F14"], menta:["#8ED1B2","#B9E8D2","#0F3D2E"], sol:["#FFD93B","#FFEB94","#23420F"], rosa:["#FFB3C7","#FFD5E0","#7A0C22"], lila:["#D9A6E0","#EBCBEF","#4A0B2C"], lima:["#C4E86B","#DDF5A0","#143A1C"], arena:["#F2D7A0","#FBEBC8","#2B3A12"], uva:["#CBB8F5","#E2D6FB","#2C1A57"], cielo:["#9BD6F5","#C9EAFB","#0F3A57"], miel:["#FFE08A","#FFF0BF","#8A2A00"]};
-const FIJO = {toronja:"coral", papaya:"menta", limons:"sol", fresa:"rosa", betabel:"lila", serrano:"lima", aguacate:"arena", uva:"uva", mandarina:"cielo", habanero:"miel"};
+const FIJO = {toronja:"coral", papaya:"menta", limons:"sol", fresa:"rosa", betabel:"lila", serrano:"lima", aguacate:"arena", uva:"uva", mandarina:"cielo", habanero:"miel", sandiap:"rosa", pina:"cielo", melon:"coral"};
 // cuadros grandes, solo para las fotos con mejor calidad
 const GRANDE = {aguacate:"h2", betabel:"w2", limons:"w2", mandarina:"w2", papaya:"w2", sandiap:"h2", toronja:"w2", uva:"w2", fresa:"h2", habanero:"w2"};
 // en computadora solo hay cuadros altos, para que siempre salgan 4 por fila
@@ -1027,24 +1026,38 @@ if(!preciosListos) setTimeout(preciosLlegaron, 4000);
 renderChips(); renderGrid(); renderCart(); refreshSend();
 
 /* ===== palabra gigante: ocupa todo el ancho ===== */
-function cabe(el, txt, max){ el.textContent = txt; el.style.fontSize = "100px"; const r = document.createRange(); r.selectNodeContents(el); const w = r.getBoundingClientRect().width||1; el.style.fontSize = Math.min(max, 100*innerWidth*.95/w)+"px"; }
+function cabe(el, txt, max){ el.getAnimations().forEach(a=>a.cancel()); el.textContent = txt; el.style.fontSize = "100px"; const r = document.createRange(); r.selectNodeContents(el); const w = r.getBoundingClientRect().width||1; el.style.fontSize = Math.min(max, 100*innerWidth*.95/w)+"px"; }
 const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, chico = () => innerWidth<=760;
 
-/* ===== portada: una fruta a la vez ===== */
+/* ===== portada: una fruta a la vez =====
+   En cada visita salen 6 al azar de esta lista (sin las agotadas). Cada una necesita su foto grande en grandes/. */
 const TODAS_PORTADA = [
   ["toronja","toronja","Jugosa y con ese toque amargo. Parte una a la mitad y ya tienes desayuno."],
   ["papaya","papaya","Dinos si la quieres verde, normal o madura, y te la escogemos así."],
   ["limons","limón","Para el agua, los tacos y la botana. Lo pides por kilo o por pieza."],
   ["mandarina","mandarina","Se pela solita y cabe en la lonchera."],
   ["betabel","betabel","Para el jugo de la mañana o para la ensalada."],
-  ["uva","uva","Sin semilla. Mételas al congelador y nos cuentas."]];
-let PORTADA = TODAS_PORTADA;
+  ["uva","uva","Sin semilla. Mételas al congelador y nos cuentas."],
+  ["aguacate","aguacate","Dinos para cuándo lo quieres y te lo escogemos en su punto."],
+  ["sandiap","sandía","Tamaño personal, para que no te sobre media en el refri."],
+  ["melon","melón","Bien frío, en agua o a cucharadas."],
+  ["pina","piña","Miel. Con chilito y limón, o para el agua."],
+  ["habanero","habanero","Pica en serio. Con uno que le pongas a la salsa se nota."],
+  ["serrano","serrano","Para la salsa verde, el pico de gallo y las mordidas valientes."]];
+for(let i=TODAS_PORTADA.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [TODAS_PORTADA[i],TODAS_PORTADA[j]] = [TODAS_PORTADA[j],TODAS_PORTADA[i]]; }
+// 6 disponibles y sin repetir color, para que la pantalla siempre cambie
+const seis = () => { const l = TODAS_PORTADA.filter(x=>!byId[x[0]].oculto), v = {}; return (l.length ? l : TODAS_PORTADA).filter(x=>{ const t = TONO[x[0]]; return v[t] ? false : (v[t] = true); }).slice(0,6); };
+// que no empiece con la misma fruta de la visita pasada
+const recuerda = () => { try{ localStorage.setItem("fc-portada", PORTADA[0][0]); }catch(e){} };
+try{ const u = localStorage.getItem("fc-portada"); if(seis()[0][0]===u) TODAS_PORTADA.push(TODAS_PORTADA.splice(TODAS_PORTADA.findIndex(x=>x[0]===u),1)[0]); }catch(e){}
+let PORTADA = seis(); recuerda();
 const hero = $("#inicio"); let en = 0, solo = !quieto;
-addEventListener("load", ()=>TODAS_PORTADA.forEach(x=>{ new Image().src = `grandes/${x[0]}.webp`; }));
+addEventListener("load", ()=>PORTADA.forEach(x=>{ new Image().src = `grandes/${x[0]}.webp`; }));
 const puntos = () => { $("#ht").innerHTML = PORTADA.map((x,i)=>`<button type="button" data-h="${i}" aria-label="Ver ${x[1]}"><img src="${byId[x[0]].foto}" alt=""></button>`).join(""); };
 function preciosPortada(){ const p = byId[PORTADA[en][0]]; if(preciosListos) $("#hp").textContent = money(p.precio); else $("#hp").innerHTML = `<span class="cargando" style="width:1.6em"></span>`; $("#hu").textContent = POR[p.unidad]; }
 function pon(i, dir){
   const antes = en; en = (i+PORTADA.length)%PORTADA.length; const [id,pal,txt] = PORTADA[en], c = PAL[TONO[id]], img = $("#hi");
+  cabe($("#hw"), pal, chico() ? 230 : innerHeight*.62);  // antes de animar
   if(dir && !quieto){
     hero.querySelectorAll(".ola,.sale").forEach(x=>x.remove());
     const ola = document.createElement("div"); ola.className = "ola"; ola.style.background = c[0]; hero.style.background = PAL[TONO[PORTADA[antes][0]]][0]; hero.prepend(ola);
@@ -1056,14 +1069,14 @@ function pon(i, dir){
     [hero.querySelector(".a"),hero.querySelector(".z4")].forEach(x=>x.animate([{opacity:0},{opacity:1}],{duration:500}));
   }
   ["--b","--w","--i"].forEach((v,n)=>document.documentElement.style.setProperty(v,c[n]));
-  cabe($("#hw"), pal, chico() ? 230 : innerHeight*.62); img.src = `grandes/${id}.webp`; $("#hd").textContent = txt; preciosPortada();
+  img.src = `grandes/${id}.webp`; $("#hd").textContent = txt; preciosPortada();
   $("#hf").setAttribute("aria-label", `Ver ${pal} en grande`); $("#ha").setAttribute("aria-label", `Agregar ${pal} al carrito`);
   document.querySelectorAll("#ht button").forEach((b,n)=>b.setAttribute("aria-current", n===en));
 }
 // al llegar los precios: quita de la portada lo que esté agotado
-function armaPortada(){ const id = PORTADA[en][0], l = TODAS_PORTADA.filter(x=>!byId[x[0]].oculto), n = l.length ? l : TODAS_PORTADA;
+function armaPortada(){ const id = PORTADA[en][0], n = seis();
   if(n.length===PORTADA.length && n.every((x,i)=>x===PORTADA[i])) return preciosPortada();
-  PORTADA = n; puntos(); pon(Math.max(0, n.findIndex(x=>x[0]===id))); }
+  PORTADA = n; recuerda(); puntos(); pon(Math.max(0, n.findIndex(x=>x[0]===id))); }
 const mano = (i,d) => { solo = false; pon(i,d); };
 $("#ant").onclick = () => mano(en-1,-1); $("#sig").onclick = () => mano(en+1,1);
 $("#ht").onclick = e => { const b = e.target.closest("[data-h]"); if(b && +b.dataset.h!==en) mano(+b.dataset.h, +b.dataset.h>en?1:-1); };
